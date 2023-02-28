@@ -1,0 +1,49 @@
+
+# Spring
+spring:
+  datasource:
+    dynamic:
+      datasource:
+        master:
+          driver-class-name: com.mysql.cj.jdbc.Driver
+          url: jdbc:mysql://10.20.111.153:3306/segway?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
+          username: root
+          password: DRH5rUYA
+    hikari:
+      minimun-idle: 3
+      maximun-pool-size: 10
+      max-lifetime: 300000
+      connection-test-query: select 1
+  redis:
+    host: 8.133.180.113
+    port: 6379
+    password: 123456
+mybatis-plus:
+  global-config:
+    db-config:
+      logic-delete-field: delete_flag  # 全局逻辑删除的实体字段名(since 3.3.0,配置后可以忽略不配置步骤2)
+      logic-delete-value: -1 # 逻辑已删除值(默认为 1)
+      logic-not-delete-value: 1 # 逻辑未删除值(默认为 0)
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl #开启sql日志
+
+logging:
+  # 在此处指定logback日志文件，否则无法获取到nacos中配置的属性
+  # 参考文档：https://www.cnblogs.com/f984969594/p/14298074.html
+  config: classpath:logback-la.xml
+  level:
+    org.springframework.security: INFO
+    com.alibaba.nacos: warn
+    #mongo 打印sql日志
+    org.springframework.data.mongodb.core: debug
+
+la:
+  security:
+    # 登录配置
+    login:
+      #登录类型
+      loginType: pen
+      # 开启验证码校验
+      enableCaptcha: false
+
+  

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.kylin.system.mapper.SysDeptMapper">
+
+	<resultMap type="com.kylin.system.entity.SysDept" id="SysDeptResult">
+		<id     property="id"          column="id"         />
+<!--		<result property="parentId"   column="parent_id"    />-->
+		<result property="parentIds"  column="parent_ids"   />
+		<result property="deptName"   column="dept_name"   />
+		<result property="treeSort"   column="tree_sort"   />
+		<result property="leader"     column="leader"      />
+		<result property="phone"      column="phone"       />
+		<result property="email"      column="email"       />
+		<result property="status"     column="status"      />
+<!--		<result property="createBy"   column="create_by"   />-->
+		<result property="createTime" column="create_time" />
+<!--		<result property="updateBy"   column="update_by"   />-->
+		<result property="updateTime" column="update_time" />
+	</resultMap>
+	
+	<!-- 根据用户角色查询部门信息 -->
+	<select id="selectDeptListByRoleId" parameterType="java.lang.Long" resultType="java.lang.Integer">
+		select d.id, d.parent_id
+		from sys_dept d
+            left join sys_role_dept rd on d.id = rd.dept_id
+        where rd.role_id = #{roleId}
+        	and d.id not in (select d.parent_id from sys_dept d inner join sys_role_dept rd on d.id = rd.dept_id and rd.role_id = #{roleId})
+		order by d.parent_id, d.tree_sort
+	</select>
+
+	<!-- 检查部门是否有用户 -->
+	<select id="checkDeptExistUser" parameterType="java.lang.Long" resultType="int">
+		select count(1) from sys_user where dept_id = #{deptId} and delete_flag = 1
+	</select>
+
+</mapper> 

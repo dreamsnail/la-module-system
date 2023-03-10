@@ -86,7 +86,7 @@ public class PasswordLoginHandler implements LoginHandler {
     @Override
     public LoginProperties getLoginProperties() {
         LoginProperties loginProperties = new LoginProperties();
-        loginProperties.setEnableCaptcha(false);
+        loginProperties.setEnableCaptcha(true);
         // 7天
         loginProperties.setExpireTimes(7 * 24 * 60 * 60L);
         // 30天

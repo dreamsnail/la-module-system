@@ -129,7 +129,7 @@ public class SysMenuController
         LoginUser loginUser = SecurityUtils.getLoginUser();
         Long userId = loginUser.getUserId();
         List<SysMenu> menus = menuService.selectMenuList(menu, userId);
-        return ResultBean.onSuccess(menuService.buildMenuTreeSelect(menus));
+        return ResultBean.onSuccess(menuService.convertChildList(menus, 0L));
     }
 
     /**
@@ -143,7 +143,7 @@ public class SysMenuController
 
         Map<String, Object> data = new HashMap<>(2);
         data.put("checkedKeys", menuService.selectMenuListByRoleId(roleId));
-        data.put("menus", menuService.buildMenuTreeSelect(menus));
+        data.put("menus", menuService.convertChildList(menus, 0L));
         return ResultBean.onSuccess(data);
     }
 

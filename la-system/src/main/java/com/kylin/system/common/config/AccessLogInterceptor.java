@@ -63,7 +63,7 @@ public class AccessLogInterceptor implements HandlerInterceptor {
             HttpServletRequest request, HttpServletResponse response, Object handler, ModelAndView modelAndView)
             throws Exception {
 
-        System.out.println("afterCompletion: ------>" + this.apiUrl + (System.currentTimeMillis() - beginTime));
+//        System.out.println("afterCompletion: ------>" + this.apiUrl + (System.currentTimeMillis() - beginTime));
 
 //可以获取response中数据的response包装器
 //        ResponseWapper wapper=new ResponseWapper((HttpServletResponse)response);
@@ -77,8 +77,8 @@ public class AccessLogInterceptor implements HandlerInterceptor {
     public void afterCompletion(
             HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex)
             throws Exception {
-        System.out.println("afterCompletion: ------>" + this.apiUrl + (System.currentTimeMillis() - beginTime));
-        System.out.println();
+//        System.out.println("afterCompletion: ------>" + this.apiUrl + (System.currentTimeMillis() - beginTime));
+//        System.out.println();
 
 //可以获取response中数据的response包装器
         ResponseWapper wapper=new ResponseWapper((HttpServletResponse)response);

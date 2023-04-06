@@ -84,6 +84,11 @@
             <artifactId>la-common-redis</artifactId>
         </dependency>
 
+        <dependency>
+            <groupId>com.kylin</groupId>
+            <artifactId>la-common-datascope</artifactId>
+        </dependency>
+
     </dependencies>
 
 

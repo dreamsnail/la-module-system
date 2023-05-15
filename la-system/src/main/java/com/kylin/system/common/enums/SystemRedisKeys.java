@@ -9,15 +9,12 @@ import com.kylin.common.redis.keys.AbstractRedisKeys;
  */
 public enum SystemRedisKeys implements AbstractRedisKeys {
 
-    /**
-     * 参数管理 cache key
-     */
-   SYS_CONFIG_KEY("sys_config:"),
-
-    /**
-     * 字典管理 cache key
-     */
-    SYS_DICT_KEY("sys_dict:");
+    /** 参数管理 cache key */
+    SYS_CONFIG_KEY("sys:config:"),
+    /** 字典管理 cache key */
+    SYS_DICT_KEY("sys:dict:"),
+    /** 角色缓存信息 */
+    SYS_ROLE_KEY("sys:role:list")
 
     ;
     private String key;

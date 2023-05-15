@@ -6,6 +6,7 @@ import com.kylin.common.core.beans.ResultBean;
 import com.kylin.common.core.entity.Page;
 import com.kylin.common.core.validator.Assert;
 import com.kylin.common.core.validator.BeanValidator;
+import com.kylin.common.datascope.annotation.DataScope;
 import com.kylin.common.log.annotation.Log;
 import com.kylin.common.log.enums.BusinessType;
 import com.kylin.common.poi.excel.EasyExcelUtil;
@@ -67,6 +68,7 @@ public class SysUserController
     @ApiOperation(value = "获取用户列表")
     @PreAuthorize("@ss.hasPermi('system:user:list')")
     @GetMapping("/list")
+    @DataScope(userAlias = "t1", deptAlias = "t1")
     public ResultBean<Page<SysUser>> list(SysUser user)
     {
         // 构造搜索

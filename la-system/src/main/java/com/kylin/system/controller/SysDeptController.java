@@ -5,12 +5,14 @@ import com.kylin.common.core.entity.DataEntity;
 import com.kylin.common.core.exception.CheckException;
 import com.kylin.common.core.validator.Assert;
 import com.kylin.common.core.validator.BeanValidator;
+import com.kylin.common.datascope.annotation.DataScope;
 import com.kylin.common.log.annotation.Log;
 import com.kylin.common.log.enums.BusinessType;
 import com.kylin.system.entity.SysDept;
 import com.kylin.system.service.SysDeptService;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
@@ -33,7 +35,8 @@ public class SysDeptController
     /**
      * 获取部门列表
      */
-//    @PreAuthorize("@ss.hasPermi('system:dept:list')")
+    @DataScope
+    @PreAuthorize("@ss.hasPermi('system:dept:list')")
     @GetMapping("/list")
     public ResultBean<List<SysDept>> list(SysDept dept)
     {
@@ -49,7 +52,8 @@ public class SysDeptController
     /**
      * 查询部门列表（排除节点） 新增时用
      */
-//    @PreAuthorize("@ss.hasPermi('system:dept:list')")
+    @DataScope
+    @PreAuthorize("@ss.hasPermi('system:dept:list')")
     @GetMapping("/list/exclude/{deptId}")
     public ResultBean<List<SysDept>> excludeChild(@PathVariable(value = "deptId", required = false) Long deptId)
     {
@@ -66,7 +70,7 @@ public class SysDeptController
     /**
      * 根据部门编号获取详细信息
      */
-//    @PreAuthorize("@ss.hasPermi('system:dept:query')")
+    @PreAuthorize("@ss.hasPermi('system:dept:query')")
     @GetMapping(value = "/{deptId}")
     public ResultBean<SysDept> getInfo(@PathVariable Long deptId)
     {
@@ -78,7 +82,7 @@ public class SysDeptController
     /**
      * 新增部门
      */
-//    @PreAuthorize("@ss.hasPermi('system:dept:add')")
+    @PreAuthorize("@ss.hasPermi('system:dept:add')")
     @Log(title = "部门管理", businessType = BusinessType.INSERT)
     @PostMapping
     public ResultBean<Object> add(@RequestBody SysDept dept)
@@ -92,7 +96,7 @@ public class SysDeptController
     /*
      * 修改部门
      */
-//    @PreAuthorize("@ss.hasPermi('system:dept:edit')")
+    @PreAuthorize("@ss.hasPermi('system:dept:edit')")
     @Log(title = "部门管理", businessType = BusinessType.UPDATE)
     @PutMapping
     public ResultBean<Object> edit(@RequestBody SysDept dept)
@@ -112,7 +116,7 @@ public class SysDeptController
     /**
      * 删除部门
      */
-//    @PreAuthorize("@ss.hasPermi('system:dept:remove')")
+    @PreAuthorize("@ss.hasPermi('system:dept:remove')")
     @Log(title = "部门管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/{deptId}")
     public ResultBean<Object> remove(@PathVariable Long deptId)
@@ -133,6 +137,7 @@ public class SysDeptController
     /**
      * 获取部门下拉树列表
      */
+    @DataScope
     @GetMapping("/treeselect")
     public ResultBean<List<SysDept>> treeSelect(SysDept dept)
     {

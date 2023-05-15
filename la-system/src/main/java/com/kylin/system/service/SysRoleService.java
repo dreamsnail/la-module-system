@@ -4,6 +4,8 @@ import com.baomidou.mybatisplus.core.toolkit.ObjectUtils;
 import com.kylin.common.core.exception.CheckException;
 import com.kylin.common.core.exception.ServiceException;
 import com.kylin.common.core.service.impl.DataServiceImpl;
+import com.kylin.common.redis.service.RedisService;
+import com.kylin.system.common.enums.SystemRedisKeys;
 import com.kylin.system.entity.SysRole;
 import com.kylin.system.entity.SysRoleDept;
 import com.kylin.system.entity.SysRoleMenu;
@@ -11,6 +13,7 @@ import com.kylin.system.mapper.SysRoleDeptMapper;
 import com.kylin.system.mapper.SysRoleMapper;
 import com.kylin.system.mapper.SysRoleMenuMapper;
 import com.kylin.system.mapper.SysUserRoleMapper;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,6 +39,9 @@ public class SysRoleService extends DataServiceImpl<SysRoleMapper, SysRole>
 
     @Resource
     private SysRoleDeptMapper roleDeptMapper;
+
+    @Autowired
+    private RedisService redisService;
 
 
     /**
@@ -124,6 +130,9 @@ public class SysRoleService extends DataServiceImpl<SysRoleMapper, SysRole>
         // 新增角色信息
         role.perInsert();
         dao1.insert(role);
+
+        // 清除缓存信息
+        this.clearCache();
         return insertRoleMenu(role);
     }
 
@@ -141,6 +150,10 @@ public class SysRoleService extends DataServiceImpl<SysRoleMapper, SysRole>
         dao1.updateById(role);
         // 删除角色与菜单关联
         roleMenuMapper.deleteRoleMenuByRoleId(role.getId());
+
+        // 清除缓存信息
+        this.clearCache();
+
         return insertRoleMenu(role);
     }
 
@@ -157,6 +170,10 @@ public class SysRoleService extends DataServiceImpl<SysRoleMapper, SysRole>
         dao1.updateById(role);
         // 删除角色与部门关联
         roleDeptMapper.deleteRoleDeptByRoleId(role.getId());
+
+        // 清除缓存信息
+        this.clearCache();
+
         // 新增角色和部门信息（数据权限）
         return insertRoleDept(role);
     }
@@ -182,6 +199,8 @@ public class SysRoleService extends DataServiceImpl<SysRoleMapper, SysRole>
         {
             rows = roleMenuMapper.batchRoleMenu(list);
         }
+        // 清除缓存信息
+        this.clearCache();
         return rows;
     }
 
@@ -202,10 +221,13 @@ public class SysRoleService extends DataServiceImpl<SysRoleMapper, SysRole>
             rd.setDeptId(deptId);
             list.add(rd);
         }
-        if (list.isEmpty())
+        if (!list.isEmpty())
         {
             rows = roleDeptMapper.batchRoleDept(list);
         }
+
+        // 清除缓存信息
+        this.clearCache();
         return rows;
     }
 
@@ -226,6 +248,19 @@ public class SysRoleService extends DataServiceImpl<SysRoleMapper, SysRole>
                 throw new ServiceException(String.format("%1$s已分配,不能删除", role.getRoleName()));
             }
         }
-        return dao1.deleteBatchIds(Arrays.asList(roleIds));
+        int count  = dao1.deleteBatchIds(Arrays.asList(roleIds));
+        // 清除缓存信息
+        this.clearCache();
+        return count;
+    }
+
+    /**
+     * 清除缓存信息
+     * @author wuhao
+     * @version 1.0.0 - 2023/4/8
+     */
+    @Override
+    public void clearCache() {
+        redisService.deleteObject(SystemRedisKeys.SYS_ROLE_KEY.key());
     }
 }

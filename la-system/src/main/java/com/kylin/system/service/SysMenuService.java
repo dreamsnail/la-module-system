@@ -316,7 +316,7 @@ public class SysMenuService extends TreeServiceImpl<SysMenuMapper, SysMenu> {
         while (it.hasNext())
         {
             SysMenu n = it.next();
-            if (n.getParentId() == t.getId())
+            if (n.getParentId().equals(t.getId()))
             {
                 tlist.add(n);
             }

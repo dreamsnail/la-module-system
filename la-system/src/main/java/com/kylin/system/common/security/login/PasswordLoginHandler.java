@@ -59,6 +59,8 @@ public class PasswordLoginHandler implements LoginHandler {
         Set<String> permissions = permissionService.getMenuPermission(user.getId());
 
         LoginUser loginUser = new LoginUser(user.getId(),user.getUserName(),user.getPassword());
+        loginUser.setNickName(user.getNickName());
+        loginUser.setPhone(user.getPhone());
         loginUser.setDeptId(user.getDeptId());
         loginUser.setPermissions(permissions);
         loginUser.setRoles(roles);

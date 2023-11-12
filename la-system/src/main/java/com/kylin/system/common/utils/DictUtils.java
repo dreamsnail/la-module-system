@@ -10,6 +10,7 @@ import javax.validation.Valid;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * 字典工具类
@@ -46,6 +47,20 @@ public class DictUtils
             return (List<SysDictData>) (cacheObj);
         }
         return Collections.emptyList();
+    }
+
+    /** 获取字典标签名 */
+    public static String getDictDataLabel(String key, String value, String defaultValue) {
+        List<SysDictData> dictDataList = getDictCache(key);
+        if(dictDataList == null) {
+            return defaultValue;
+        }
+        List<SysDictData>  newDictDataList = dictDataList.stream().filter(i -> i.getDictValue().equals(value)).collect(Collectors.toList());
+        if(newDictDataList != null && newDictDataList.size() == 1) {
+            return newDictDataList.get(0).getDictLabel();
+        }else {
+            return defaultValue;
+        }
     }
 
     /**

@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 import java.io.Serializable;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 
 /**
  * 参数配置 信息操作处理
@@ -38,6 +39,7 @@ public class SysConfigController
     {
         // 构造搜索
         config.getQueryWrapper()
+                .eq(StringUtils.isNotBlank(config.getConfigGroup()),"config_group", config.getConfigGroup())
                 .like(StringUtils.isNotBlank(config.getConfigName()), "config_name", config.getConfigName())
                 .eq(StringUtils.isNotBlank(config.getConfigType()), "config_type", config.getConfigType());
 
@@ -86,6 +88,19 @@ public class SysConfigController
     }
 
     /**
+     * 根据id更新配置值
+     * @author wuhao
+     * @version 1.0.0 - 2023/10/31
+     */
+    @PostMapping("update/value")
+    public ResultBean<Serializable> updateValue(@RequestBody SysConfig config)
+    {
+        Assert.isBlank("缺少参数", config.getId(), config.getConfigValue());
+        configService.save(config);
+        return ResultBean.onSuccess();
+    }
+
+    /**
      * 删除参数配置
      */
 //    @PreAuthorize("@ss.hasPermi('system:config:remove')")
@@ -108,6 +123,15 @@ public class SysConfigController
         HashMap<String,String> data = new HashMap<>();
         data.put(configKey, configService.selectConfigByKey(configKey));
         return ResultBean.onSuccess(data);
+    }
+
+    /**
+     * 根据分组查询所有配置
+     */
+    @GetMapping(value = "/configGroup/{group}")
+    public ResultBean<List<SysConfig>> getConfigGroup(@PathVariable String group)
+    {
+        return ResultBean.onSuccess(configService.selectConfigByGroup(group));
     }
 
     /**

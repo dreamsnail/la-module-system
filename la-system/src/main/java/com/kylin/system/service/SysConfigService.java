@@ -75,7 +75,7 @@ public class SysConfigService extends DataServiceImpl<SysConfigMapper, SysConfig
      * @version 1.0  by wuhao at 2021-05-01
      */
     @Override
-    public int insert(@Valid SysConfig sysConfig) {
+    public int insert(SysConfig sysConfig) {
         int count = super.insert(sysConfig);
         if(count > 0) {
             redisService.setCacheObject(getCacheKey(sysConfig.getConfigKey()), sysConfig.getConfigValue());
@@ -90,7 +90,7 @@ public class SysConfigService extends DataServiceImpl<SysConfigMapper, SysConfig
      * @version 1.0  by wuhao at 2021-05-01
      */
     @Override
-    public int update(@Valid SysConfig sysConfig) {
+    public int update(SysConfig sysConfig) {
         int count = super.update(sysConfig);
         if(count > 0) {
             redisService.setCacheObject(getCacheKey(sysConfig.getConfigKey()), sysConfig.getConfigValue());
@@ -123,6 +123,33 @@ public class SysConfigService extends DataServiceImpl<SysConfigMapper, SysConfig
     {
         Collection<String> keys = redisService.keys(Constants.SYS_CONFIG_KEY + "*");
         redisService.deleteObject(keys);
+    }
+
+
+    /**
+     * 根据键名查询参数配置信息
+     * @param group 配置key组
+     * @return  参数键值
+     * @version 1.0  by wuhao at 2021-03-28
+     */
+    public List<SysConfig> selectConfigByGroup(String group)
+    {
+        String key = Constants.SYS_CONFIG_GROUP_KEY + group;
+        List<SysConfig> configList = redisService.getCacheList(key);
+        if (ObjectUtils.isNotEmpty(configList))
+        {
+            return configList;
+        }
+
+        QueryWrapper<SysConfig> where = new QueryWrapper<>();
+        where.eq("config_group", group);
+        List<SysConfig> retConfigList = this.mapper.selectList(where);
+        if (ObjectUtils.isNotEmpty(retConfigList))
+        {
+            redisService.setCacheList(key, retConfigList);
+            return retConfigList;
+        }
+        return null;
     }
 
     /**

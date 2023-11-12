@@ -41,4 +41,7 @@ public class SysConfig extends DataEntity<SysConfig>
     /** 系统内置（Y是 N否） */
     @Excel(name = "系统内置", dict = "sys_yes_no")
     private String configType;
+    
+    /** 参数分组 */
+    private String configGroup;
 }

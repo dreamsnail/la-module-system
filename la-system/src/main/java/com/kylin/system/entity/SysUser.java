@@ -24,7 +24,7 @@ import java.util.List;
 @Data
 @NoArgsConstructor
 @TableName("sys_user")
-@NotRepeat(field = "user_name", message = "用户帐号已存在")
+@NotRepeat(field = "userName", message = "用户帐号已存在")
 public class SysUser extends DataEntity<SysUser>
 {
     /** 用户ID */

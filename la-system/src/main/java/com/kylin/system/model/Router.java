@@ -48,6 +48,15 @@ public class Router
      * 其他元素
      */
     private Meta meta;
+    
+    /** 图标，react */
+    private String icon;
+    
+    /** 标题， react */
+    private String title;
+    
+    /** 外部连接，react */
+    private String isLink;
 
     /**
      * 子路由

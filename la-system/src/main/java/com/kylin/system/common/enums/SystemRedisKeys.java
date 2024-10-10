@@ -14,7 +14,10 @@ public enum SystemRedisKeys implements AbstractRedisKeys {
     /** 字典管理 cache key */
     SYS_DICT_KEY("sys:dict:"),
     /** 角色缓存信息 */
-    SYS_ROLE_KEY("sys:role:list")
+    SYS_ROLE_KEY("sys:role:list"),
+    
+    /** 自定义配置列表 */
+    SYS_CONFIG_CUSTOM_KEY("sys:config:custom:list")
 
     ;
     private String key;

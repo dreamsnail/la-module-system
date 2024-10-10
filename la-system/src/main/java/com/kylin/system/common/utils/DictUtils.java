@@ -68,8 +68,9 @@ public class DictUtils
      */
     public static void clearDictCache()
     {
-        Collection<String> keys = SpringUtils.getBean(RedisService.class).keys(SystemRedisKeys.SYS_DICT_KEY.key() + "*");
-        SpringUtils.getBean(RedisService.class).deleteObject(keys);
+        RedisService redisService = SpringUtils.getBean(RedisService.class);
+        Collection<String> keys = redisService.keys(SystemRedisKeys.SYS_DICT_KEY.key() + "*");
+        keys.forEach(key -> redisService.deleteObject(key));
     }
 
     /**

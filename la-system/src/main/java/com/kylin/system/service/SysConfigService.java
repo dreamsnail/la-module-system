@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.kylin.common.core.constant.Constants;
 import com.kylin.common.core.service.impl.DataServiceImpl;
 import com.kylin.common.redis.service.RedisService;
+import com.kylin.system.common.enums.SystemRedisKeys;
 import com.kylin.system.entity.SysConfig;
 import com.kylin.system.mapper.SysConfigMapper;
 import org.apache.commons.lang3.ObjectUtils;
@@ -11,8 +12,6 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import javax.annotation.PostConstruct;
-import javax.validation.Valid;
 import java.io.Serializable;
 import java.util.Collection;
 import java.util.List;
@@ -32,16 +31,16 @@ public class SysConfigService extends DataServiceImpl<SysConfigMapper, SysConfig
     /**
      * 项目启动时，初始化参数到缓存
      */
-    @PostConstruct
-    public void init()
-    {
-        QueryWrapper<SysConfig> queryWrapper = new QueryWrapper<>();
-        List<SysConfig> configsList = this.mapper.selectList(queryWrapper);
-        for (SysConfig config : configsList)
-        {
-            redisService.setCacheObject(getCacheKey(config.getConfigKey()), config.getConfigValue());
-        }
-    }
+//    @PostConstruct
+//    public void init()
+//    {
+//        QueryWrapper<SysConfig> queryWrapper = new QueryWrapper<>();
+//        List<SysConfig> configsList = this.mapper.selectList(queryWrapper);
+//        for (SysConfig config : configsList)
+//        {
+//            redisService.setCacheObject(getCacheKey(config.getConfigKey()), config.getConfigValue());
+//        }
+//    }
 
     /**
      * 根据键名查询参数配置信息
@@ -110,7 +109,8 @@ public class SysConfigService extends DataServiceImpl<SysConfigMapper, SysConfig
         if (count > 0)
         {
             Collection<String> keys = redisService.keys(Constants.SYS_CONFIG_KEY + "*");
-            redisService.deleteObject(keys);
+            keys.forEach(key -> redisService.deleteObject(key));
+//            redisService.deleteObject(keys);
         }
         return count;
     }
@@ -122,7 +122,9 @@ public class SysConfigService extends DataServiceImpl<SysConfigMapper, SysConfig
     public void clearCache()
     {
         Collection<String> keys = redisService.keys(Constants.SYS_CONFIG_KEY + "*");
-        redisService.deleteObject(keys);
+        keys.forEach(key -> redisService.deleteObject(key));
+//        redisService.deleteObject(keys);
+        redisService.deleteObject(SystemRedisKeys.SYS_CONFIG_CUSTOM_KEY.key());
     }
 
 
@@ -161,5 +163,20 @@ public class SysConfigService extends DataServiceImpl<SysConfigMapper, SysConfig
     private String getCacheKey(String configKey)
     {
         return Constants.SYS_CONFIG_KEY + configKey;
+    }
+
+    /**
+     * 获取自定义配置列表
+     * @return
+     * @author wuhao
+     * @version 1.0.0 - 2024/3/4
+     */
+    public List<SysConfig> getCustomConfigList() {
+        List<SysConfig> customConfigList = redisService.getCacheList(SystemRedisKeys.SYS_CONFIG_CUSTOM_KEY.key());
+        if(customConfigList == null || customConfigList.isEmpty()){
+            customConfigList = this.getBaseMapper().selectList(new QueryWrapper<SysConfig>().eq("config_type", "N").eq("status", "0"));
+            redisService.setCacheList(SystemRedisKeys.SYS_CONFIG_CUSTOM_KEY.key(), customConfigList);
+        }
+        return customConfigList;
     }
 }

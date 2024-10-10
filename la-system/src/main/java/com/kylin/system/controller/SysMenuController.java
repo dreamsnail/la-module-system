@@ -153,10 +153,14 @@ public class SysMenuController
      * @return 路由信息
      */
     @GetMapping("getRouters")
-    public ResultBean<List<Router>> getRouters()
+    public ResultBean<List<Router>> getRouters(String type)
     {
         Long userId = SecurityUtils.getUserId();
         List<SysMenu> menus = menuService.selectMenuTreeByUserId(userId);
+        if("react".equals(type)) {
+            return ResultBean.onSuccess(menuService.buildMenusForReact(menus));
+        }
         return ResultBean.onSuccess(menuService.buildMenus(menus));
     }
+
 }

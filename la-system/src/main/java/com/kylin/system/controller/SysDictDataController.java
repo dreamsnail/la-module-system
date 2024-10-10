@@ -13,7 +13,10 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * 数据字典信息
@@ -107,6 +110,20 @@ public class SysDictDataController
     public ResultBean<List<SysDictData>> dictType(@PathVariable String dictType)
     {
         return ResultBean.onSuccess(dictTypeService.selectDictDataByType(dictType));
+    }
+
+    /**
+     * 根据字典类型查询字典数据信息
+     */
+    @GetMapping(value = "/types")
+    public ResultBean<Map<String,List<SysDictData>>> dictTypes(String dictTypes)
+    {
+        Map<String, List<SysDictData>> dictTypeMap = Arrays.stream(dictTypes.split(","))
+                .collect(Collectors.toMap(
+                        item -> item,
+                        item -> dictTypeService.selectDictDataByType(item)
+                ));
+        return ResultBean.onSuccess(dictTypeMap);
     }
 
 }

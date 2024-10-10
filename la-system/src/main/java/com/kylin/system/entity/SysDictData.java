@@ -60,4 +60,6 @@ public class SysDictData extends DataEntity<SysDictData>
     @Excel(name = "状态", dict = "sys_normal_disable")
     private String status;
 
+    private String remarks;
+
 }

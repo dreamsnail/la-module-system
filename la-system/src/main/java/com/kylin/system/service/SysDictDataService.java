@@ -112,7 +112,7 @@ public class SysDictDataService extends DataServiceImpl<SysDictDataMapper, SysDi
         where.getQueryWrapper().eq("dict_label", dictData.getDictLabel())
                 .eq(DICT_TYPE_FIELD, dictData.getDictType());
         SysDictData info = mapper.selectOne(where.getQueryWrapper());
-        if (ObjectUtils.isNotEmpty(info) && info.getId() != dictDataId)
+        if (ObjectUtils.isNotEmpty(info) && !info.getId().equals(dictDataId))
         {
             throw new CheckException("数据标签已存在");
         }
@@ -131,7 +131,7 @@ public class SysDictDataService extends DataServiceImpl<SysDictDataMapper, SysDi
         where.getQueryWrapper().eq("dict_value", dictData.getDictValue())
                 .eq(DICT_TYPE_FIELD, dictData.getDictType());
         SysDictData info = mapper.selectOne(where.getQueryWrapper());
-        if (ObjectUtils.isNotEmpty(info) && info.getId() != dictDataId)
+        if (ObjectUtils.isNotEmpty(info) && !info.getId().equals(dictDataId))
         {
             throw new CheckException("标签键值已存在");
         }

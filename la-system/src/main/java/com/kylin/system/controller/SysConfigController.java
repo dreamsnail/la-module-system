@@ -1,11 +1,13 @@
 package com.kylin.system.controller;
 
+import com.kylin.common.core.annotation.JSONSerialized;
 import com.kylin.common.core.beans.ResultBean;
 import com.kylin.common.core.entity.Page;
 import com.kylin.common.core.validator.Assert;
 import com.kylin.common.core.validator.BeanValidator;
 import com.kylin.common.log.annotation.Log;
 import com.kylin.common.log.enums.BusinessType;
+import com.kylin.common.security.annotation.NoLogin;
 import com.kylin.system.entity.SysConfig;
 import com.kylin.system.service.SysConfigService;
 import org.apache.commons.lang3.StringUtils;
@@ -95,7 +97,7 @@ public class SysConfigController
     @PostMapping("update/value")
     public ResultBean<Serializable> updateValue(@RequestBody SysConfig config)
     {
-        Assert.isBlank("缺少参数", config.getId(), config.getConfigValue());
+        Assert.isBlank("缺少参数", config.getId());
         configService.save(config);
         return ResultBean.onSuccess();
     }
@@ -144,6 +146,17 @@ public class SysConfigController
     {
         configService.clearCache();
         return ResultBean.onSuccess();
+    }
+
+    /**
+     * 获取非系统内置配置列表
+     */
+    @GetMapping(value = "/custom")
+    @NoLogin("/config/custom")
+    @JSONSerialized(includes = {"configKey", "configValue"}, clazz = SysConfig.class)
+    public ResultBean<List<SysConfig>> getCustomConfig()
+    {
+        return ResultBean.onSuccess(configService.getCustomConfigList());
     }
 
 }

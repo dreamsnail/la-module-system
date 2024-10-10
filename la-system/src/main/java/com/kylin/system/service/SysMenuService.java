@@ -159,6 +159,52 @@ public class SysMenuService extends TreeServiceImpl<SysMenuMapper, SysMenu> {
 
 
     /**
+     * 构建前端路由所需要的菜单 for react
+     *
+     * @param menus 菜单列表
+     * @return 路由列表
+     */
+    public List<Router> buildMenusForReact(List<SysMenu> menus)
+    {
+        List<Router> routers = new LinkedList<>();
+        for (SysMenu menu : menus)
+        {
+            Router router = new Router();
+            router.setHidden("1".equals(menu.getVisible()));
+            router.setName(getRouteName(menu));
+            router.setPath(menu.getPath());
+            // 添加react需要的菜单值 add by wuhao at 20240425
+            router.setTitle(menu.getMenuName());
+            router.setIcon(menu.getIcon());
+            // 添加react需要的菜单值 end
+            router.setComponent(getComponent(menu));
+            router.setMeta(new Meta(menu.getMenuName(), menu.getIcon()));
+            List<SysMenu> cMenus = menu.getChildren();
+            if (!cMenus.isEmpty() && Constants.TYPE_DIR.equals(menu.getMenuType()))
+            {
+                router.setAlwaysShow(true);
+                router.setRedirect("noRedirect");
+                router.setChildren(buildMenusForReact(cMenus));
+            }
+            else if (isMeunFrame(menu))
+            {
+                List<Router> childrenList = new ArrayList<>();
+                Router children = new Router();
+                children.setPath(menu.getPath());
+                children.setComponent(menu.getComponent());
+                children.setName(menu.getPath());
+                children.setMeta(new Meta(menu.getMenuName(), menu.getIcon()));
+                childrenList.add(children);
+                router.setChildren(childrenList);
+            }
+            routers.add(router);
+        }
+        return routers;
+    }
+
+
+
+    /**
      * 查询菜单是否被角色绑定
      *
      * @param menuId 菜单ID

@@ -36,16 +36,16 @@ public class SysDictTypeService extends DataServiceImpl<SysDictTypeMapper, SysDi
     /**
      * 项目启动时，初始化字典到缓存
      */
-    @PostConstruct
-    public void init()
-    {
-        List<SysDictType> dictTypeList = mapper.selectList(null);
-        for (SysDictType dictType : dictTypeList)
-        {
-            List<SysDictData> dictDatas = dictDataMapper.selectDictDataByType(dictType.getDictType());
-            DictUtils.setDictCache(dictType.getDictType(), dictDatas);
-        }
-    }
+//    @PostConstruct
+//    public void init()
+//    {
+//        List<SysDictType> dictTypeList = mapper.selectList(null);
+//        for (SysDictType dictType : dictTypeList)
+//        {
+//            List<SysDictData> dictDatas = dictDataMapper.selectDictDataByType(dictType.getDictType());
+//            DictUtils.setDictCache(dictType.getDictType(), dictDatas);
+//        }
+//    }
 
     /**
      * 根据字典类型查询字典数据

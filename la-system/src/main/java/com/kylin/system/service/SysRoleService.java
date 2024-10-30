@@ -125,15 +125,12 @@ public class SysRoleService extends DataServiceImpl<SysRoleMapper, SysRole>
      * @return 结果
      */
     @Transactional
-    public int insertRole(SysRole role)
-    {
+    public int insertRole(SysRole role) {
         // 新增角色信息
         role.perInsert();
-        dao1.insert(role);
-
         // 清除缓存信息
         this.clearCache();
-        return insertRoleMenu(role);
+        return dao1.insert(role);
     }
 
     /**
@@ -147,14 +144,10 @@ public class SysRoleService extends DataServiceImpl<SysRoleMapper, SysRole>
     {
         // 修改角色信息
         role.perUpdate();
-        dao1.updateById(role);
-        // 删除角色与菜单关联
-        roleMenuMapper.deleteRoleMenuByRoleId(role.getId());
-
         // 清除缓存信息
         this.clearCache();
 
-        return insertRoleMenu(role);
+        return dao1.updateById(role);
     }
 
     /**
@@ -179,6 +172,26 @@ public class SysRoleService extends DataServiceImpl<SysRoleMapper, SysRole>
     }
 
     /**
+     * 修改菜单权限
+     * @param role 角色信息
+     * @return
+     * @author wuhao
+     * @version 1.0.0 - 2024/10/23
+     */
+    @Transactional
+    public int authMenus(SysRole role) {
+        // 修改角色信息
+        dao1.updateById(role);
+        // 删除角色与菜单关联
+        roleMenuMapper.deleteRoleMenuByRoleId(role.getId());
+
+        // 清除缓存信息
+        this.clearCache();
+
+        return insertRoleMenu(role);
+    }
+
+    /**
      * 新增角色菜单信息
      * 
      * @param role 角色对象
@@ -187,17 +200,17 @@ public class SysRoleService extends DataServiceImpl<SysRoleMapper, SysRole>
     {
         int rows = 0;
         // 新增用户与角色管理
-        List<SysRoleMenu> list = new ArrayList<>();
-        for (Long menuId : role.getMenuIds())
-        {
-            SysRoleMenu rm = new SysRoleMenu();
-            rm.setRoleId(role.getId());
-            rm.setMenuId(menuId);
-            list.add(rm);
-        }
-        if (!list.isEmpty())
-        {
-            rows = roleMenuMapper.batchRoleMenu(list);
+        if(role.getMenuIds() != null) {
+            List<SysRoleMenu> list = new ArrayList<>();
+            for (Long menuId : role.getMenuIds()) {
+                SysRoleMenu rm = new SysRoleMenu();
+                rm.setRoleId(role.getId());
+                rm.setMenuId(menuId);
+                list.add(rm);
+            }
+            if (!list.isEmpty()) {
+                rows = roleMenuMapper.batchRoleMenu(list);
+            }
         }
         // 清除缓存信息
         this.clearCache();
@@ -214,16 +227,16 @@ public class SysRoleService extends DataServiceImpl<SysRoleMapper, SysRole>
         int rows = 1;
         // 新增角色与部门（数据权限）管理
         List<SysRoleDept> list = new ArrayList<>();
-        for (Long deptId : role.getDeptIds())
-        {
-            SysRoleDept rd = new SysRoleDept();
-            rd.setRoleId(role.getId());
-            rd.setDeptId(deptId);
-            list.add(rd);
-        }
-        if (!list.isEmpty())
-        {
-            rows = roleDeptMapper.batchRoleDept(list);
+        if(role.getDeptIds() != null) {
+            for (Long deptId : role.getDeptIds()) {
+                SysRoleDept rd = new SysRoleDept();
+                rd.setRoleId(role.getId());
+                rd.setDeptId(deptId);
+                list.add(rd);
+            }
+            if (!list.isEmpty()) {
+                rows = roleDeptMapper.batchRoleDept(list);
+            }
         }
 
         // 清除缓存信息

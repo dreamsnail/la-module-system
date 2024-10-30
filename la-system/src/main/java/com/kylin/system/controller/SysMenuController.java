@@ -1,7 +1,11 @@
 package com.kylin.system.controller;
 
+import com.alibaba.fastjson2.JSON;
+import com.alibaba.fastjson2.JSONArray;
+import com.alibaba.fastjson2.JSONObject;
 import com.kylin.common.core.beans.ResultBean;
 import com.kylin.common.core.constant.Constants;
+import com.kylin.common.core.entity.Page;
 import com.kylin.common.core.exception.CheckException;
 import com.kylin.common.core.exception.ServiceException;
 import com.kylin.common.core.validator.Assert;
@@ -11,7 +15,6 @@ import com.kylin.common.log.enums.BusinessType;
 import com.kylin.common.security.domain.LoginUser;
 import com.kylin.common.security.util.SecurityUtils;
 import com.kylin.system.entity.SysMenu;
-import com.kylin.system.model.Router;
 import com.kylin.system.service.SysMenuService;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,11 +41,15 @@ public class SysMenuController
      */
 //    @PreAuthorize("@ss.hasPermi('system:menu:list')")
     @GetMapping("/list")
-    public ResultBean<List<SysMenu>> list(SysMenu menu)
+    public ResultBean<Page<SysMenu>> list(SysMenu menu)
     {
         Long userId = SecurityUtils.getUserId();
-        List<SysMenu> menus = menuService.selectMenuList(menu, userId);
-        return ResultBean.onSuccess(menus);
+        List<SysMenu> menus = menuService.getChildPerms(menuService.selectMenuList(menu, userId), 0);
+
+        Page<SysMenu> page = new Page<>();
+        page.setRecords(menus);
+        page.setTotal(menus.size());
+        return ResultBean.onSuccess(page);
     }
 
     /**
@@ -67,7 +74,7 @@ public class SysMenuController
         // 参数校验
         BeanValidator.validate(menu);
         if("0".equals(menu.getIsFrame())
-                && !StringUtils.startsWithAny(menu.getPath(), Constants.HTTP, Constants.HTTPS))
+                && !StringUtils.startsWithAny(menu.getRoutePath(), Constants.HTTP, Constants.HTTPS))
         {
             throw new CheckException("新增菜单'" + menu.getMenuName() + "'失败，地址必须以http(s)://开头");
         }
@@ -87,7 +94,7 @@ public class SysMenuController
     {
         BeanValidator.validate(menu);
         if ("0".equals(menu.getIsFrame())
-                && !StringUtils.startsWithAny(menu.getPath(), Constants.HTTP, Constants.HTTPS))
+                && !StringUtils.startsWithAny(menu.getRoutePath(), Constants.HTTP, Constants.HTTPS))
         {
             throw new CheckException("新增菜单'" + menu.getMenuName() + "'失败，地址必须以http(s)://开头");
         }
@@ -153,14 +160,19 @@ public class SysMenuController
      * @return 路由信息
      */
     @GetMapping("getRouters")
-    public ResultBean<List<Router>> getRouters(String type)
+    public ResultBean<Object> getRouters(String type)
     {
         Long userId = SecurityUtils.getUserId();
         List<SysMenu> menus = menuService.selectMenuTreeByUserId(userId);
         if("react".equals(type)) {
             return ResultBean.onSuccess(menuService.buildMenusForReact(menus));
         }
-        return ResultBean.onSuccess(menuService.buildMenus(menus));
+
+        Map<String, Object> data = new HashMap<>();
+        data.put("home", "home");
+        data.put("routes", menuService.buildMenus(menus));
+        return ResultBean.onSuccess(data);
     }
+
 
 }

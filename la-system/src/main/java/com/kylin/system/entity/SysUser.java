@@ -106,7 +106,6 @@ public class SysUser extends DataEntity<SysUser>
     @TableField(exist = false)
     private Long[] postIds;
 
-
     public SysUser(Long userId)
     {
         this.id = userId;

@@ -1,9 +1,12 @@
 package com.kylin.system.controller;
 
+import com.alibaba.fastjson2.JSON;
+import com.alibaba.fastjson2.JSONObject;
 import com.baomidou.mybatisplus.core.toolkit.ObjectUtils;
 import com.kylin.common.core.beans.GlobalResultCode;
 import com.kylin.common.core.beans.ResultBean;
 import com.kylin.common.core.entity.Page;
+import com.kylin.common.core.exception.ServiceException;
 import com.kylin.common.core.validator.Assert;
 import com.kylin.common.core.validator.BeanValidator;
 import com.kylin.common.datascope.annotation.DataScope;
@@ -120,7 +123,7 @@ public class SysUserController
     {
         // 参数校验
         BeanValidator.validate(user);
-        user.setPassword(SecurityUtils.encryptPassword(user.getPassword()));
+        user.setPassword(SecurityUtils.encryptPassword(StringUtils.isNotBlank(user.getPassword())? user.getPassword(): "123456"));
         userService.insertUser(user);
         return ResultBean.onSuccess();
     }
@@ -179,11 +182,16 @@ public class SysUserController
         // 权限集合
         Set<String> permissions = permissionService.getMenuPermission(userId);
 
-        Map<String, Object> data = new HashMap<>();
-        data.put("user", userService.getById(userId));
-        data.put("roles", roles);
-        data.put("permissions", permissions);
-        return ResultBean.onSuccess(data);
+        SysUser user = userService.getById(userId);
+        if(user == null) {
+            throw new ServiceException("用户不存在");
+        }
+
+        JSONObject result = JSON.parseObject(JSON.toJSONString(user));
+        result.put("roles", roles);
+        result.put("permissions", permissions);
+
+        return ResultBean.onSuccess(result);
     }
 
     /**

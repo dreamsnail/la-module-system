@@ -27,12 +27,12 @@ public class Router
     /**
      * 是否隐藏路由，当设置 true 的时候该路由不会再侧边栏出现
      */
-    private boolean hidden;
+//    private boolean hidden;
 
     /**
      * 重定向地址，当设置 noRedirect 的时候该路由在面包屑导航中不可被点击
      */
-    private String redirect;
+//    private String redirect;
 
     /**
      * 组件地址
@@ -42,7 +42,7 @@ public class Router
     /**
      * 当你一个路由下面的 children 声明的路由大于1个时，自动会变成嵌套的模式--如组件页面
      */
-    private Boolean alwaysShow;
+//    private Boolean alwaysShow;
 
     /**
      * 其他元素
@@ -50,13 +50,13 @@ public class Router
     private Meta meta;
     
     /** 图标，react */
-    private String icon;
+//    private String icon;
     
     /** 标题， react */
-    private String title;
+//    private String title;
     
     /** 外部连接，react */
-    private String isLink;
+//    private String isLink;
 
     /**
      * 子路由

@@ -43,7 +43,7 @@ public class SysRole extends DataEntity<SysRole>
     private String roleKey;
 
     /** 角色排序 */
-    @NotBlank(message = "显示顺序不能为空")
+//    @NotBlank(message = "显示顺序不能为空")
     @Excel(name = "角色排序", type = 10)
     private String roleSort;
 
@@ -54,6 +54,9 @@ public class SysRole extends DataEntity<SysRole>
     /** 用户是否存在此角色标识 默认不存在 */
     @TableField(exist = false)
     private boolean flag = false;
+
+    /** 角色首页 **/
+    private String home;
 
     /** 菜单组 */
     @TableField(exist = false)

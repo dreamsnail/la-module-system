@@ -56,7 +56,8 @@ public class SysMenuService extends TreeServiceImpl<SysMenuMapper, SysMenu> {
             QueryWrapper<SysMenu> where = new QueryWrapper<>();
             where.like(StringUtils.isNotEmpty(menu.getMenuName()), "menu_name", menu.getMenuName())
                     .eq(StringUtils.isNotBlank(menu.getVisible()), "visible", menu.getVisible())
-                    .eq(StringUtils.isNotBlank(menu.getStatus()),"status", menu.getStatus());
+                    .eq(StringUtils.isNotBlank(menu.getStatus()),"status", menu.getStatus())
+                    .eq(StringUtils.isNotBlank(menu.getMenuType()), "menu_type", menu.getMenuType());
             menuList = mapper.selectList(where);
         }
         else
@@ -112,7 +113,7 @@ public class SysMenuService extends TreeServiceImpl<SysMenuMapper, SysMenu> {
      * @param roleId 角色ID
      * @return 选中菜单列表
      */
-    public List<Integer> selectMenuListByRoleId(Long roleId)
+    public List<Long> selectMenuListByRoleId(Long roleId)
     {
         return mapper.selectMenuListByRoleId(roleId);
     }
@@ -129,26 +130,27 @@ public class SysMenuService extends TreeServiceImpl<SysMenuMapper, SysMenu> {
         for (SysMenu menu : menus)
         {
             Router router = new Router();
-            router.setHidden("1".equals(menu.getVisible()));
-            router.setName(getRouteName(menu));
-            router.setPath(getRouterPath(menu));
+//            router.setHidden("1".equals(menu.getVisible()));
+            router.setName(menu.getRouteName());
+//            router.setPath(getRouterPath(menu));
+            router.setPath(menu.getRoutePath());
             router.setComponent(getComponent(menu));
             router.setMeta(new Meta(menu.getMenuName(), menu.getIcon()));
             List<SysMenu> cMenus = menu.getChildren();
             if (!cMenus.isEmpty() && Constants.TYPE_DIR.equals(menu.getMenuType()))
             {
-                router.setAlwaysShow(true);
-                router.setRedirect("noRedirect");
+//                router.setAlwaysShow(true);
+//                router.setRedirect("noRedirect");
                 router.setChildren(buildMenus(cMenus));
             }
             else if (isMeunFrame(menu))
             {
                 List<Router> childrenList = new ArrayList<>();
                 Router children = new Router();
-                children.setPath(menu.getPath());
+                children.setPath(menu.getRoutePath());
                 children.setComponent(menu.getComponent());
-                children.setName(menu.getPath());
-                children.setMeta(new Meta(menu.getMenuName(), menu.getIcon()));
+                children.setName(menu.getRoutePath());
+                children.setMeta(new Meta(menu.getMenuName(), menu.getIcon(), menu.getTreeSort(), menu.getI18nKey()));
                 childrenList.add(children);
                 router.setChildren(childrenList);
             }
@@ -170,29 +172,29 @@ public class SysMenuService extends TreeServiceImpl<SysMenuMapper, SysMenu> {
         for (SysMenu menu : menus)
         {
             Router router = new Router();
-            router.setHidden("1".equals(menu.getVisible()));
+//            router.setHidden("1".equals(menu.getVisible()));
             router.setName(getRouteName(menu));
-            router.setPath(menu.getPath());
+            router.setPath(menu.getRoutePath());
             // 添加react需要的菜单值 add by wuhao at 20240425
-            router.setTitle(menu.getMenuName());
-            router.setIcon(menu.getIcon());
+//            router.setTitle(menu.getMenuName());
+//            router.setIcon(menu.getIcon());
             // 添加react需要的菜单值 end
             router.setComponent(getComponent(menu));
             router.setMeta(new Meta(menu.getMenuName(), menu.getIcon()));
             List<SysMenu> cMenus = menu.getChildren();
             if (!cMenus.isEmpty() && Constants.TYPE_DIR.equals(menu.getMenuType()))
             {
-                router.setAlwaysShow(true);
-                router.setRedirect("noRedirect");
+//                router.setAlwaysShow(true);
+//                router.setRedirect("noRedirect");
                 router.setChildren(buildMenusForReact(cMenus));
             }
             else if (isMeunFrame(menu))
             {
                 List<Router> childrenList = new ArrayList<>();
                 Router children = new Router();
-                children.setPath(menu.getPath());
+                children.setPath(menu.getRoutePath());
                 children.setComponent(menu.getComponent());
-                children.setName(menu.getPath());
+                children.setName(menu.getRoutePath());
                 children.setMeta(new Meta(menu.getMenuName(), menu.getIcon()));
                 childrenList.add(children);
                 router.setChildren(childrenList);
@@ -243,7 +245,7 @@ public class SysMenuService extends TreeServiceImpl<SysMenuMapper, SysMenu> {
      */
     public String getRouteName(SysMenu menu)
     {
-        String routerName = StringUtils.capitalize(menu.getPath());
+        String routerName = StringUtils.capitalize(menu.getRoutePath());
         // 非外链并且是一级目录（类型为目录）
         if (isMeunFrame(menu))
         {
@@ -260,12 +262,12 @@ public class SysMenuService extends TreeServiceImpl<SysMenuMapper, SysMenu> {
      */
     public String getRouterPath(SysMenu menu)
     {
-        String routerPath = menu.getPath();
+        String routerPath = menu.getRoutePath();
         // 非外链并且是一级目录（类型为目录）
         if (0 == menu.getParentId() && Constants.TYPE_DIR.equals(menu.getMenuType())
                 && Constants.NO_FRAME.equals(menu.getIsFrame()))
         {
-            routerPath = String.format("/%s", menu.getPath());
+            routerPath = String.format("/%s", menu.getRoutePath());
         }
         // 非外链并且是一级目录（类型为菜单）
         else if (isMeunFrame(menu))

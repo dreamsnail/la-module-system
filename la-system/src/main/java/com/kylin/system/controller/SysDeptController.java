@@ -2,6 +2,7 @@ package com.kylin.system.controller;
 
 import com.kylin.common.core.beans.ResultBean;
 import com.kylin.common.core.entity.DataEntity;
+import com.kylin.common.core.entity.Page;
 import com.kylin.common.core.exception.CheckException;
 import com.kylin.common.core.validator.Assert;
 import com.kylin.common.core.validator.BeanValidator;
@@ -9,6 +10,7 @@ import com.kylin.common.datascope.annotation.DataScope;
 import com.kylin.common.log.annotation.Log;
 import com.kylin.common.log.enums.BusinessType;
 import com.kylin.system.entity.SysDept;
+import com.kylin.system.entity.SysMenu;
 import com.kylin.system.service.SysDeptService;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,15 +40,21 @@ public class SysDeptController
     @DataScope
     @PreAuthorize("@ss.hasPermi('system:dept:list')")
     @GetMapping("/list")
-    public ResultBean<List<SysDept>> list(SysDept dept)
+    public ResultBean<Page<SysDept>> list(SysDept dept)
     {
         // 构建搜索
         dept.getQueryWrapper()
                 .like(StringUtils.isNotBlank(dept.getDeptName()),"dept_name", dept.getDeptName())
                 .like(StringUtils.isNotBlank(dept.getStatus()), "status", dept.getStatus())
                 .orderByAsc("tree_sorts");
-        List<SysDept> depts = deptService.list(dept);
-        return ResultBean.onSuccess(depts);
+        List<SysDept> depts =  deptService.list(dept);
+
+        List<SysDept> deptTreeList = deptService.convertChildList(depts, 0L );
+
+        Page<SysDept> page = new Page<>();
+        page.setRecords(deptTreeList);
+        page.setTotal(deptTreeList.size());
+        return ResultBean.onSuccess(page);
     }
 
     /**
@@ -138,7 +146,7 @@ public class SysDeptController
      * 获取部门下拉树列表
      */
     @DataScope
-    @GetMapping("/treeselect")
+    @GetMapping("/tree")
     public ResultBean<List<SysDept>> treeSelect(SysDept dept)
     {
         List<SysDept> depts = deptService.list(new SysDept());

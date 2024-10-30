@@ -34,7 +34,10 @@ public class SysMenu extends TreeEntity<SysMenu>
 
     /** 路由地址 */
     @Size(min = 0, max = 200, message = "路由地址不能超过200个字符")
-    private String path;
+    private String routePath;
+    
+    /** 路由名称 */
+    private String routeName;
 
     /** 组件路径 */
     @Size(min = 0, max = 200, message = "组件路径不能超过255个字符")
@@ -55,10 +58,26 @@ public class SysMenu extends TreeEntity<SysMenu>
 
     /** 菜单图标 */
     private String icon;
+    
+    /** 图标类型 */
+    private String iconType;
+    
+    /** 国际化 */
+    private String i18nKey;
+
+    /** 页面按钮组 */
+    @TableField(exist = false)
+    private Button[] buttons;
 
     @Override
     public String getLabel() {
         return this.menuName;
+    }
+
+    @Data
+    class Button {
+        private String code;
+        private String desc;
     }
 
 }

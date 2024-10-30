@@ -5,11 +5,14 @@ import com.kylin.common.core.beans.ResultBean;
 import com.kylin.common.core.entity.Page;
 import com.kylin.common.core.validator.Assert;
 import com.kylin.common.core.validator.BeanValidator;
+import com.kylin.common.datascope.service.Role;
 import com.kylin.common.log.annotation.Log;
 import com.kylin.common.log.enums.BusinessType;
 import com.kylin.common.poi.excel.EasyExcelUtil;
 import com.kylin.system.entity.SysRole;
+import com.kylin.system.service.SysMenuService;
 import com.kylin.system.service.SysRoleService;
+import io.netty.util.internal.UnstableApi;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -29,6 +32,8 @@ public class SysRoleController
 {
     @Autowired
     private SysRoleService roleService;
+    @Autowired
+    private SysMenuService menuService;
 
 //    @PreAuthorize("@ss.hasPermi('system:role:list')")
     @GetMapping("/list")
@@ -46,6 +51,22 @@ public class SysRoleController
     }
 
     /**
+     * 获取所有的角色列表
+     * @return
+     * @author wuhao
+     * @version 1.0.0 - 2024/10/12
+     */
+    @GetMapping("/all")
+    public ResultBean<List<SysRole>> listAll(SysRole role)
+    {
+        // 构造搜索
+        role.getQueryWrapper()
+                .eq( "status", SysRole.STATUS_NORMAL);
+
+        return ResultBean.onSuccess(roleService.list(role));
+    }
+
+    /**
      * 根据角色编号获取详细信息
      */
 //    @PreAuthorize("@ss.hasPermi('system:role:query')")
@@ -54,7 +75,14 @@ public class SysRoleController
     {
         Assert.isBlank("查询编号不能为空", roleId);
 
-        return ResultBean.onSuccess(roleService.getById(roleId));
+        SysRole role = roleService.getById(roleId);
+        // 获取对应菜单IDs
+        List<Long> menuIdList = menuService.selectMenuListByRoleId(roleId);
+        // list 转 数组
+        Long[] menuIds = menuIdList.toArray(new Long[menuIdList.size()]);
+        role.setMenuIds(menuIds);
+
+        return ResultBean.onSuccess(role);
     }
 
     /**
@@ -104,6 +132,18 @@ public class SysRoleController
     {
         roleService.checkRoleAllowed(role);
         roleService.authDataScope(role);
+        return ResultBean.onSuccess();
+    }
+
+    /**
+     * 修改保存菜单权限
+     */
+//    @PreAuthorize("@ss.hasPermi('system:role:edit')")
+    @Log(title = "角色管理", businessType = BusinessType.UPDATE)
+    @PutMapping("/menus")
+    public ResultBean<Object> updateMenus(@RequestBody SysRole role)
+    {
+        roleService.authMenus(role);
         return ResultBean.onSuccess();
     }
 

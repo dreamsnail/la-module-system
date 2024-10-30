@@ -1,6 +1,7 @@
 package com.kylin.system.common.security.login;
 
 import com.kylin.common.core.entity.DataEntity;
+import com.kylin.common.core.util.ServletUtils;
 import com.kylin.common.security.config.LoginProperties;
 import com.kylin.common.security.domain.LoginUser;
 import com.kylin.common.security.service.handler.LoginHandler;
@@ -46,7 +47,6 @@ public class PasswordLoginHandler implements LoginHandler {
         if(user == null) {
             throw new UsernameNotFoundException("user not found");
         }
-
 
         // todo 密码校验
         boolean checkPassword = SecurityUtils.matchesPassword(password, user.getPassword());

@@ -20,6 +20,12 @@ public class Meta
      */
     private String icon;
 
+    /** 设置该路由的排序值 */
+    private int order;
+    
+    /** 国际化的key */
+    private String i18nKey;
+
     public Meta()
     {
     }
@@ -28,6 +34,14 @@ public class Meta
     {
         this.title = title;
         this.icon = icon;
+    }
+
+    public Meta(String title, String icon, int order, String i18nKey)
+    {
+        this.title = title;
+        this.icon = icon;
+        this.order = order;
+        this.i18nKey = i18nKey;
     }
 
 }

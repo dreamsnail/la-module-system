@@ -46,7 +46,7 @@ la:
     # 登录配置
     login:
       #登录类型
-      loginType: pen
+      loginType: password
       # 开启验证码校验
       enableCaptcha: false
 

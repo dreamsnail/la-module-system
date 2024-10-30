@@ -14,10 +14,10 @@ public class Constants {
     public static final String NO_FRAME = "1";
 
     /** 菜单类型（目录） */
-    public static final String TYPE_DIR = "M";
+    public static final String TYPE_DIR = "1";
 
     /** 菜单类型（菜单） */
-    public static final String TYPE_MENU = "C";
+    public static final String TYPE_MENU = "2";
 
     /** 菜单类型（按钮） */
     public static final String TYPE_BUTTON = "F";

@@ -26,6 +26,12 @@ public class Meta
     /** 国际化的key */
     private String i18nKey;
 
+    /** 是否隐藏菜单 */
+    private boolean hideInMenu;
+
+    /** 高亮激活菜单 */
+    private String activeMenu;
+
     public Meta()
     {
     }
@@ -36,12 +42,16 @@ public class Meta
         this.icon = icon;
     }
 
-    public Meta(String title, String icon, int order, String i18nKey)
+    public Meta(String title, String icon, int order, String i18nKey, boolean hideInMenu, String activeMenu)
     {
         this.title = title;
         this.icon = icon;
         this.order = order;
         this.i18nKey = i18nKey;
+        this.hideInMenu = hideInMenu;
+        this.activeMenu = activeMenu;
     }
+
+
 
 }

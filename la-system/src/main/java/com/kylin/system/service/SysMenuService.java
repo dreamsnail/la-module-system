@@ -134,8 +134,12 @@ public class SysMenuService extends TreeServiceImpl<SysMenuMapper, SysMenu> {
             router.setName(menu.getRouteName());
 //            router.setPath(getRouterPath(menu));
             router.setPath(menu.getRoutePath());
-            router.setComponent(getComponent(menu));
-            router.setMeta(new Meta(menu.getMenuName(), menu.getIcon()));
+            router.setComponent(menu.getComponent());
+            Meta meta = new Meta(menu.getMenuName(), menu.getIcon());
+            meta.setOrder(menu.getTreeSort());
+            meta.setHideInMenu(menu.getVisible().equals("1"));
+            meta.setActiveMenu(menu.getActiveMenu());
+            router.setMeta(meta);
             List<SysMenu> cMenus = menu.getChildren();
             if (!cMenus.isEmpty() && Constants.TYPE_DIR.equals(menu.getMenuType()))
             {
@@ -143,17 +147,17 @@ public class SysMenuService extends TreeServiceImpl<SysMenuMapper, SysMenu> {
 //                router.setRedirect("noRedirect");
                 router.setChildren(buildMenus(cMenus));
             }
-            else if (isMeunFrame(menu))
-            {
-                List<Router> childrenList = new ArrayList<>();
-                Router children = new Router();
-                children.setPath(menu.getRoutePath());
-                children.setComponent(menu.getComponent());
-                children.setName(menu.getRoutePath());
-                children.setMeta(new Meta(menu.getMenuName(), menu.getIcon(), menu.getTreeSort(), menu.getI18nKey()));
-                childrenList.add(children);
-                router.setChildren(childrenList);
-            }
+//            else if (isMeunFrame(menu))
+//            {
+//                List<Router> childrenList = new ArrayList<>();
+//                Router children = new Router();
+//                children.setPath(menu.getRoutePath());
+//                children.setComponent(menu.getComponent());
+//                children.setName(menu.getRoutePath());
+//                children.setMeta(new Meta(menu.getMenuName(), menu.getIcon(), menu.getTreeSort(), menu.getI18nKey()));
+//                childrenList.add(children);
+//                router.setChildren(childrenList);
+//            }
             routers.add(router);
         }
         return routers;

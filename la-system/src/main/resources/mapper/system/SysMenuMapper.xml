@@ -16,6 +16,7 @@
 		<result property="isFrame"        column="is_frame"       />
 		<result property="menuType"       column="menu_type"      />
 		<result property="visible"        column="visible"        />
+		<result property="activeMenu"        column="active_menu"        />
 		<result property="status"         column="status"         />
 		<result property="perms"          column="perms"          />
 		<result property="icon"           column="icon"           />
@@ -35,8 +36,8 @@
     
 	<!--根据用户ID查询菜单-->
 	<select id="selectMenuTreeAll" resultMap="SysMenuResult">
-		select distinct m.id, m.parent_id, m.menu_name, m.route_path, m.route_name,  m.component, m.visible, m.status, ifnull(m.perms,'') as perms, m.is_frame, m.menu_type, m.icon, m.icon_type,m.i18n_key,  m.tree_sort, m.create_time
-		from sys_menu m where m.menu_type in ('1', '2') and m.status = 0
+		select distinct m.id, m.parent_id, m.menu_name, m.route_path, m.route_name,  m.component, m.visible, m.active_menu, m.status, ifnull(m.perms,'') as perms, m.is_frame, m.menu_type, m.icon, m.icon_type,m.i18n_key,  m.tree_sort, m.create_time
+		from sys_menu m where m.menu_type in ('1', '2') and m.status = 0 and m.delete_flag = 1
 		order by m.parent_id, m.tree_sort
 	</select>
 
@@ -65,7 +66,7 @@
 
 	<!--根据用户ID查询菜单-->
     <select id="selectMenuTreeByUserId" parameterType="java.lang.Long" resultMap="SysMenuResult">
-		select distinct m.id, m.parent_id, m.menu_name, m.route_path, m.route_name, m.component, m.visible, m.status, ifnull(m.perms,'') as perms, m.is_frame, m.menu_type, m.icon,m.icon_type,m.i18n_key, m.tree_sort, m.create_time
+		select distinct m.id, m.parent_id, m.menu_name, m.route_path, m.route_name, m.component, m.visible,  m.active_menu, m.status, ifnull(m.perms,'') as perms, m.is_frame, m.menu_type, m.icon,m.icon_type,m.i18n_key, m.tree_sort, m.create_time
 		from sys_menu m
 			 left join sys_role_menu rm on m.id = rm.menu_id
 			 left join sys_user_role ur on rm.role_id = ur.role_id

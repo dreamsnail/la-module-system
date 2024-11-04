@@ -150,7 +150,7 @@ public class SysMenuController
 
         Map<String, Object> data = new HashMap<>(2);
         data.put("checkedKeys", menuService.selectMenuListByRoleId(roleId));
-        data.put("menus", menuService.convertChildList(menus, 0L));
+        data.put("menus", menus);
         return ResultBean.onSuccess(data);
     }
 

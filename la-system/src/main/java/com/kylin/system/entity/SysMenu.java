@@ -65,6 +65,9 @@ public class SysMenu extends TreeEntity<SysMenu>
     /** 国际化 */
     private String i18nKey;
 
+    /** 激活菜单 */
+    private String activeMenu;
+
     /** 页面按钮组 */
     @TableField(exist = false)
     private Button[] buttons;

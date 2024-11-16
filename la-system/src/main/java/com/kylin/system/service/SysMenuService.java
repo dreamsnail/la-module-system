@@ -30,6 +30,9 @@ public class SysMenuService extends TreeServiceImpl<SysMenuMapper, SysMenu> {
     @Resource
     private SysRoleMenuMapper roleMenuMapper;
 
+
+
+
     /**
      * 根据用户查询系统菜单列表
      *
@@ -55,14 +58,14 @@ public class SysMenuService extends TreeServiceImpl<SysMenuMapper, SysMenu> {
         {
             QueryWrapper<SysMenu> where = new QueryWrapper<>();
             where.like(StringUtils.isNotEmpty(menu.getMenuName()), "menu_name", menu.getMenuName())
-                    .eq(StringUtils.isNotBlank(menu.getVisible()), "visible", menu.getVisible())
+                    .eq(ObjectUtils.isNotEmpty(menu.getHideInMenu()), "hide_in_menu", menu.getHideInMenu())
                     .eq(StringUtils.isNotBlank(menu.getStatus()),"status", menu.getStatus())
                     .eq(StringUtils.isNotBlank(menu.getMenuType()), "menu_type", menu.getMenuType());
             menuList = mapper.selectList(where);
         }
         else
         {
-            menuList = mapper.selectMenuListByUserId(menu.getMenuName(), menu.getVisible(), menu.getStatus(), userId);
+            menuList = mapper.selectMenuListByUserId(menu.getMenuType(),menu.getMenuName(), menu.getHideInMenu(), menu.getStatus(), userId);
         }
         return menuList;
     }
@@ -137,7 +140,7 @@ public class SysMenuService extends TreeServiceImpl<SysMenuMapper, SysMenu> {
             router.setComponent(menu.getComponent());
             Meta meta = new Meta(menu.getMenuName(), menu.getIcon());
             meta.setOrder(menu.getTreeSort());
-            meta.setHideInMenu(menu.getVisible().equals("1"));
+            meta.setHideInMenu(menu.getHideInMenu());
             meta.setActiveMenu(menu.getActiveMenu());
             router.setMeta(meta);
             List<SysMenu> cMenus = menu.getChildren();

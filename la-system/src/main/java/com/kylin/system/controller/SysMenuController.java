@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * 菜单信息
@@ -44,12 +45,33 @@ public class SysMenuController
     public ResultBean<Page<SysMenu>> list(SysMenu menu)
     {
         Long userId = SecurityUtils.getUserId();
-        List<SysMenu> menus = menuService.getChildPerms(menuService.selectMenuList(menu, userId), 0);
+        List<SysMenu> menuList = menuService.selectMenuList(menu, userId);
+        List<SysMenu> menus = menuService.getChildPerms(menuList, 0);
 
         Page<SysMenu> page = new Page<>();
         page.setRecords(menus);
+        page.setSize(100);
         page.setTotal(menus.size());
         return ResultBean.onSuccess(page);
+    }
+
+
+    /**
+     * 获取所有的页面列表
+     * 方便高亮显示时候使用
+     * @author wuhao
+     * @version 1.0.0 - 2024/11/16
+     */
+    @GetMapping("/pages")
+    public ResultBean<List<String>> allPages()
+    {
+        Long userId = SecurityUtils.getUserId();
+        SysMenu menu = new SysMenu();
+        menu.setHideInMenu(false);
+        List<SysMenu> menuList = menuService.selectMenuList(menu, userId);
+        // 获取menuType = 1的路由名称
+        List<String> pages = menuList.stream().filter(menu1 -> com.kylin.system.common.utils.Constants.TYPE_MENU.equals(menu1.getMenuType())).map(SysMenu::getRouteName).collect(Collectors.toList());
+        return ResultBean.onSuccess(pages);
     }
 
     /**
@@ -100,6 +122,9 @@ public class SysMenuController
         }
         // 重名校验
         menuService.checkMenuNameUnique(menu);
+
+        // 判断是否有按钮权限
+
         menuService.save(menu);
 
         return ResultBean.onSuccess();

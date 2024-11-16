@@ -1,14 +1,18 @@
 package com.kylin.system.entity;
 
+import com.alibaba.fastjson2.annotation.JSONField;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.extension.handlers.FastjsonTypeHandler;
 import com.kylin.common.core.entity.TreeEntity;
 import lombok.Data;
+import org.apache.ibatis.type.BooleanTypeHandler;
 
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.Size;
+import java.util.List;
 
 
 /**
@@ -17,7 +21,7 @@ import javax.validation.constraints.Size;
  * @author wuhao
  */
 @Data
-@TableName("sys_menu")
+@TableName(value = "sys_menu",autoResultMap = true)
 public class SysMenu extends TreeEntity<SysMenu>
 {
     @TableId(type= IdType.AUTO)
@@ -51,7 +55,7 @@ public class SysMenu extends TreeEntity<SysMenu>
     private String menuType;
 
     /** 显示状态（0显示 1隐藏） */
-    private String visible;
+    private Boolean hideInMenu;
     
     /** 权限字符串 */
     private String perms;
@@ -69,8 +73,11 @@ public class SysMenu extends TreeEntity<SysMenu>
     private String activeMenu;
 
     /** 页面按钮组 */
-    @TableField(exist = false)
-    private Button[] buttons;
+    @TableField(typeHandler = FastjsonTypeHandler.class)
+    private List<Button> buttons;
+
+    @JSONField(name = "order")
+    private Integer treeSort;
 
     @Override
     public String getLabel() {

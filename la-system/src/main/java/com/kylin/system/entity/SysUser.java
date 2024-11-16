@@ -100,7 +100,7 @@ public class SysUser extends DataEntity<SysUser>
 
     /** 角色组 */
     @TableField(exist = false)
-    private Long[] roleIds;
+    private List<Long> roleIds;
 
     /** 岗位组 */
     @TableField(exist = false)

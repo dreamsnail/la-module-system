@@ -4,7 +4,7 @@
 		"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.kylin.system.mapper.SysMenuMapper">
 
-	<resultMap type="com.kylin.system.entity.SysMenu" id="SysMenuResult">
+	<resultMap type="com.kylin.system.entity.SysMenu" id="SysMenuResult" autoMapping="true">
 		<id     property="id"         column="id"        />
 		<result property="menuName"       column="menu_name"      />
 		<result property="parentName"     column="parent_name"    />
@@ -15,12 +15,13 @@
 		<result property="component"      column="component"      />
 		<result property="isFrame"        column="is_frame"       />
 		<result property="menuType"       column="menu_type"      />
-		<result property="visible"        column="visible"        />
+		<result property="hideInMenu"     column="hide_in_menu"        />
 		<result property="activeMenu"        column="active_menu"        />
 		<result property="status"         column="status"         />
 		<result property="perms"          column="perms"          />
 		<result property="icon"           column="icon"           />
 		<result property="iconType"       column="icon_type"           />
+		<result property="buttons"       column="buttons"           typeHandler="com.baomidou.mybatisplus.extension.handlers.FastjsonTypeHandler"/>
 		<result property="i18nKey"        column="i18n_key"           />
 		<result property="createBy"       column="create_by"      />
 		<result property="createTime"     column="create_time"    />
@@ -30,20 +31,20 @@
 	</resultMap>
 
 	<sql id="selectMenuVo">
-        select id, menu_name, parent_id, tree_sort, route_path, route_name, component, is_frame, menu_type, visible, status, ifnull(perms,'') as perms, icon, icon_type,i18n_key, create_time
+        select id, menu_name, parent_id, tree_sort, route_path, route_name, component, is_frame, menu_type, hide_in_menu, status, ifnull(perms,'') as perms, icon, icon_type,i18n_key, buttons, create_time
 		from sys_menu
     </sql>
     
 	<!--根据用户ID查询菜单-->
 	<select id="selectMenuTreeAll" resultMap="SysMenuResult">
-		select distinct m.id, m.parent_id, m.menu_name, m.route_path, m.route_name,  m.component, m.visible, m.active_menu, m.status, ifnull(m.perms,'') as perms, m.is_frame, m.menu_type, m.icon, m.icon_type,m.i18n_key,  m.tree_sort, m.create_time
+		select distinct m.id, m.parent_id, m.menu_name, m.route_path, m.route_name,  m.component, m.hide_in_menu, m.active_menu, m.status, ifnull(m.perms,'') as perms, m.is_frame, m.menu_type, m.icon, m.icon_type,m.i18n_key,m.buttons,  m.tree_sort, m.create_time
 		from sys_menu m where m.menu_type in ('1', '2') and m.status = 0 and m.delete_flag = 1
 		order by m.parent_id, m.tree_sort
 	</select>
 
 	<!--根据用户查询系统菜单列表-->
 	<select id="selectMenuListByUserId" resultMap="SysMenuResult">
-		select distinct m.id, m.parent_id, m.menu_name, m.route_path, m.route_name, m.component, m.visible, m.status, ifnull(m.perms,'') as perms, m.is_frame, m.menu_type, m.icon, m.icon_type,m.i18n_key,  m.tree_sort, m.create_time
+		select distinct m.id, m.parent_id, m.menu_name, m.route_path, m.route_name, m.component, m.hide_in_menu, m.status, ifnull(m.perms,'') as perms, m.is_frame, m.menu_type, m.icon, m.icon_type,m.i18n_key,m.buttons,  m.tree_sort, m.create_time
 		from sys_menu m
 		left join sys_role_menu rm on m.id = rm.menu_id
 		left join sys_user_role ur on rm.role_id = ur.role_id
@@ -55,8 +56,8 @@
 		<if test="menuType != null and menuType != ''">
 			AND menu_type = #{menuType}
 		</if>
-		<if test="visible != null and visible != ''">
-            AND visible = #{visible}
+		<if test="hideInMenu != null">
+            AND hide_in_menu = #{hideInMenu}
 		</if>
 		<if test="status != null and status != ''">
             AND status = #{status}
@@ -66,13 +67,13 @@
 
 	<!--根据用户ID查询菜单-->
     <select id="selectMenuTreeByUserId" parameterType="java.lang.Long" resultMap="SysMenuResult">
-		select distinct m.id, m.parent_id, m.menu_name, m.route_path, m.route_name, m.component, m.visible,  m.active_menu, m.status, ifnull(m.perms,'') as perms, m.is_frame, m.menu_type, m.icon,m.icon_type,m.i18n_key, m.tree_sort, m.create_time
+		select distinct m.id, m.parent_id, m.menu_name, m.route_path, m.route_name, m.component, m.hide_in_menu,  m.active_menu, m.status, ifnull(m.perms,'') as perms, m.is_frame, m.menu_type, m.icon,m.icon_type,m.i18n_key,m.buttons, m.tree_sort, m.create_time
 		from sys_menu m
 			 left join sys_role_menu rm on m.id = rm.menu_id
 			 left join sys_user_role ur on rm.role_id = ur.role_id
 			 left join sys_role ro on ur.role_id = ro.id
 			 left join sys_user u on ur.user_id = u.id
-		where u.id = #{userId} and m.menu_type in ('M', 'C') and m.status = 0  AND ro.status = 0
+		where u.id = #{userId} and m.menu_type in ('1', '2') and m.status = 0  AND ro.status = 0
 		order by m.parent_id, m.tree_sort
 	</select>
 

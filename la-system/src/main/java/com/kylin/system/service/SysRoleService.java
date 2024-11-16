@@ -70,7 +70,7 @@ public class SysRoleService extends DataServiceImpl<SysRoleMapper, SysRole>
      * @param userId 用户ID
      * @return 选中角色ID列表
      */
-    public List<Integer> selectRoleListByUserId(Long userId)
+    public List<Long> selectRoleListByUserId(Long userId)
     {
         return dao1.selectRoleListByUserId(userId);
     }

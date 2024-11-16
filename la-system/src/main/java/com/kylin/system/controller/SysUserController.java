@@ -95,22 +95,24 @@ public class SysUserController
      * 根据用户编号获取详细信息
      */
 //    @PreAuthorize("@ss.hasPermi('system:user:query')")
-    @GetMapping(value = { "/", "/{userId}" })
-    public ResultBean<Object> getInfo(@PathVariable(value = "userId", required = false) Long userId)
+    @GetMapping(value = { "/{userId}" })
+    public ResultBean<SysUser> getInfo(@PathVariable(value = "userId", required = false) Long userId)
     {
-        List<SysRole> roles = roleService.list(new SysRole());
+//        List<SysRole> roles = roleService.list(new SysRole());
+//
+//        Map<String, Object> data = new HashMap<>();
+//        data.put("roles", SysUser.isAdmin(userId) ? roles : roles.stream().filter(r -> !r.isAdmin()).collect(Collectors.toList()));
+//        data.put("posts", postService.list(new SysPost()));
 
-        Map<String, Object> data = new HashMap<>();
-        data.put("roles", SysUser.isAdmin(userId) ? roles : roles.stream().filter(r -> !r.isAdmin()).collect(Collectors.toList()));
-        data.put("posts", postService.list(new SysPost()));
 
-
-        if(ObjectUtils.isNotEmpty(userId)) {
-            data.put("user", userService.getById(userId));
-            data.put("roleIds", roleService.selectRoleListByUserId(userId));
-            data.put("postIds", postService.selectPostListByUserId(userId));
-        }
-        return ResultBean.onSuccess(data);
+//        if(ObjectUtils.isNotEmpty(userId)) {
+            SysUser user = userService.getById(userId);
+            user.setRoleIds(roleService.selectRoleListByUserId(userId));
+//            data.put("user", user);
+//            data.put("roleIds", roleService.selectRoleListByUserId(userId));
+//            data.put("postIds", postService.selectPostListByUserId(userId));
+//        }
+        return ResultBean.onSuccess(user);
     }
 
     /**
@@ -123,7 +125,7 @@ public class SysUserController
     {
         // 参数校验
         BeanValidator.validate(user);
-        user.setPassword(SecurityUtils.encryptPassword(StringUtils.isNotBlank(user.getPassword())? user.getPassword(): "123456"));
+        user.setPassword(SecurityUtils.encryptPassword(StringUtils.isNotBlank(user.getPassword())? user.getPassword(): "User@123"));
         userService.insertUser(user);
         return ResultBean.onSuccess();
     }

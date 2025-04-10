@@ -35,7 +35,10 @@ public class SysDictType extends DataEntity<SysDictType>
     /** 字典类型 */
     @Excel(name = "字典类型", width = 20)
     private String dictType;
-    
+
+    /** 字典分组 */
+    @Excel(name = "字典分组")
+    private String dictGroup;
 
     /** 状态（0正常 1停用） */
     @Excel(name = "状态", dict = "sys_normal_disable")

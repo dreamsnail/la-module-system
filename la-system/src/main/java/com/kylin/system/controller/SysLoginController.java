@@ -1,11 +1,18 @@
 package com.kylin.system.controller;
 
+import com.alibaba.fastjson.JSONObject;
+import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.kylin.common.core.beans.ResultBean;
+import com.kylin.common.core.exception.ServiceException;
+import com.kylin.common.core.validator.Assert;
 import com.kylin.common.redis.service.RedisService;
 import com.kylin.common.security.service.CaptchaService;
+import com.kylin.common.security.util.SecurityUtils;
+import com.kylin.system.entity.SysUser;
+import com.kylin.system.service.SysUserService;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpServletRequest;
 
@@ -26,6 +33,8 @@ public class SysLoginController {
 
     @Autowired
     private RedisService redisService;
+    @Autowired
+    private SysUserService userService;
 
     /**
      * 获取验证码
@@ -36,6 +45,45 @@ public class SysLoginController {
     public ResultBean<Object> getCode() {
         return captchaService.createCaptcha();
     }
+
+
+    /**
+     * 修改个人信息
+     * @return
+     * @author wuhao
+     * @version 1.0.0 - 2024/11/25
+     */
+    @PutMapping("/user/modify")
+    public ResultBean<Object> modifyInfo(@RequestBody SysUser user) {
+        userService.getBaseMapper().update(null , new UpdateWrapper<SysUser>()
+                .set("nick_name", user.getNickName())
+                .set("sex", user.getSex())
+                .set(StringUtils.isNotEmpty(user.getPhone()),"phone", user.getPhone())
+                .set(StringUtils.isNotEmpty(user.getEmail()),"email", user.getEmail())
+                .eq("id", SecurityUtils.getUserId()));
+        return ResultBean.onSuccess();
+    }
+
+    /**
+     * 修改密码
+     * @return
+     * @author wuhao
+     * @version 1.0.0 - 2024/11/25
+     */
+    @PostMapping("/user/modify/password")
+    public ResultBean<Object> modifyPassword(@RequestBody JSONObject params) {
+        String oldPassword = params.getString("oldPassword");
+        String newPassword = params.getString("password");
+        Assert.isBlank("密码不能为空", oldPassword, newPassword);
+        // 1.验证旧密码是否正确
+        SysUser user = userService.getById(SecurityUtils.getUserId());
+        if(!SecurityUtils.matchesPassword(oldPassword, user.getPassword())) {
+            throw new ServiceException("旧密码不正确");
+        }
+        userService.resetUserPwd(user.getId(), SecurityUtils.encryptPassword(newPassword));
+        return ResultBean.onSuccess();
+    }
+
 
     /**
      * 退出登录

@@ -2,6 +2,7 @@ package com.kylin.system.controller;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
+import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.ObjectUtils;
 import com.kylin.common.core.beans.GlobalResultCode;
 import com.kylin.common.core.beans.ResultBean;
@@ -15,13 +16,12 @@ import com.kylin.common.log.enums.BusinessType;
 import com.kylin.common.poi.excel.EasyExcelUtil;
 import com.kylin.common.poi.excel.handler.ExcelDictService;
 import com.kylin.common.security.util.SecurityUtils;
+import com.kylin.system.common.utils.PasswordGenerator;
+import com.kylin.system.entity.SysDept;
 import com.kylin.system.entity.SysPost;
 import com.kylin.system.entity.SysRole;
 import com.kylin.system.entity.SysUser;
-import com.kylin.system.service.SysPermissionService;
-import com.kylin.system.service.SysPostService;
-import com.kylin.system.service.SysRoleService;
-import com.kylin.system.service.SysUserService;
+import com.kylin.system.service.*;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.apache.commons.lang3.StringUtils;
@@ -63,6 +63,8 @@ public class SysUserController
 
     @Autowired
     private ExcelDictService excelDictService;
+    @Autowired
+    private SysDeptService deptService;
 
 
     /**
@@ -80,6 +82,7 @@ public class SysUserController
                 .like(StringUtils.isNotBlank(user.getUserName()), "t1.user_name", user.getUserName())
                 .like(StringUtils.isNotBlank(user.getPhone()),"t1.phone", user.getPhone())
                 .eq(StringUtils.isNotBlank(user.getStatus()), "t1.status", user.getStatus())
+                .like(StringUtils.isNotBlank(user.getNickName()), "t1.nick_name", user.getNickName())
                 //.ge(StringUtils.isNotEmpty(user.getBeginTime()),CREATE_TIME_FILED, DateTimeUtils.parseDate(user.getBeginTime()))
                 //.le(StringUtils.isNotEmpty(user.getEndTime()), CREATE_TIME_FILED, DateTimeUtils.parseDate(user.getEndTime()))
                 .and(ObjectUtils.isNotEmpty(user.getDeptId()),
@@ -193,6 +196,10 @@ public class SysUserController
         result.put("roles", roles);
         result.put("permissions", permissions);
 
+        // 获取用户部门
+        SysDept dept = deptService.getById(user.getDeptId());
+        result.put("deptName", dept.getDeptName());
+
         return ResultBean.onSuccess(result);
     }
 
@@ -231,6 +238,20 @@ public class SysUserController
         userService.resetUserPwd(user.getId(), user.getPassword());
 
         return ResultBean.onSuccess();
+    }
+
+    @Log(title = "用户管理", businessType = BusinessType.UPDATE)
+    @PutMapping("/resetPassword")
+    public ResultBean<Object> resetPwdNew(@RequestBody SysUser user)
+    {
+        userService.checkUserAllowed(user);
+        String newPassword = PasswordGenerator.generatePassword(12);
+        user.setPassword(SecurityUtils.encryptPassword(newPassword));
+        userService.resetUserPwd(user.getId(), user.getPassword());
+
+        Map<String, String> res = new HashMap<>();
+        res.put("password", newPassword);
+        return ResultBean.onSuccess(res);
     }
 
     @Log(title = "用户管理", businessType = BusinessType.EXPORT)

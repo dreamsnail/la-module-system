@@ -9,6 +9,7 @@ import com.kylin.common.core.validator.BeanValidator;
 import com.kylin.common.datascope.annotation.DataScope;
 import com.kylin.common.log.annotation.Log;
 import com.kylin.common.log.enums.BusinessType;
+import com.kylin.common.security.util.SecurityUtils;
 import com.kylin.system.entity.SysDept;
 import com.kylin.system.entity.SysMenu;
 import com.kylin.system.service.SysDeptService;
@@ -42,14 +43,20 @@ public class SysDeptController
     @GetMapping("/list")
     public ResultBean<Page<SysDept>> list(SysDept dept)
     {
+        Long parentId = dept.getParentId();
         // 构建搜索
         dept.getQueryWrapper()
                 .like(StringUtils.isNotBlank(dept.getDeptName()),"dept_name", dept.getDeptName())
                 .like(StringUtils.isNotBlank(dept.getStatus()), "status", dept.getStatus())
-                .orderByAsc("tree_sorts");
+                .eq(parentId != null, "parent_id", parentId)
+                .orderByAsc("tree_sorts").orderByDesc("create_time");
         List<SysDept> depts =  deptService.list(dept);
 
-        List<SysDept> deptTreeList = deptService.convertChildList(depts, 0L );
+        if(parentId == null) {
+            parentId = 0L;
+        }
+
+        List<SysDept> deptTreeList = deptService.convertChildList(depts, parentId );
 
         Page<SysDept> page = new Page<>();
         page.setRecords(deptTreeList);
@@ -145,12 +152,18 @@ public class SysDeptController
     /**
      * 获取部门下拉树列表
      */
-    @DataScope
     @GetMapping("/tree")
     public ResultBean<List<SysDept>> treeSelect(SysDept dept)
     {
-        List<SysDept> depts = deptService.list(new SysDept());
-        return ResultBean.onSuccess(deptService.convertChildList(depts, 0L ));
+        Long deptId = SecurityUtils.getLoginUser().getDeptId();
+        SysDept where = new SysDept();
+        where.getQueryWrapper().like("parent_ids",deptId ).or().eq("id",deptId );
+        List<SysDept> deptList = deptService.list(where);
+
+        SysDept owner = deptList.stream().filter(item -> item.getId().equals(deptId)).findFirst().get();
+        return ResultBean.onSuccess(deptService.convertChildList(deptList, owner.getParentId()));
+//        List<SysDept> depts = deptService.list(new SysDept());
+//        return ResultBean.onSuccess(deptService.convertChildList(depts, 0L ));
     }
 
     /**

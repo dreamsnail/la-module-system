@@ -4,7 +4,10 @@ import cn.afterturn.easypoi.excel.annotation.Excel;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.kylin.common.core.entity.DataEntity;
 import com.kylin.common.core.validator.constraint.NotRepeat;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.Size;
@@ -16,6 +19,9 @@ import javax.validation.constraints.Size;
  * @since 1.0 - 2019-11-28
  */
 @Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 @TableName("sys_config")
 @NotRepeat(field = "configKey", message = "参数键名已存在")
 public class SysConfig extends DataEntity<SysConfig>

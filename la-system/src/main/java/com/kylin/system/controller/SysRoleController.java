@@ -15,6 +15,7 @@ import com.kylin.system.service.SysRoleService;
 import io.netty.util.internal.UnstableApi;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpServletResponse;
@@ -35,7 +36,7 @@ public class SysRoleController
     @Autowired
     private SysMenuService menuService;
 
-//    @PreAuthorize("@ss.hasPermi('system:role:list')")
+    @PreAuthorize("@ss.hasPermi('system:role:list')")
     @GetMapping("/list")
     public ResultBean<Page<SysRole>> list(SysRole role)
     {
@@ -43,7 +44,8 @@ public class SysRoleController
         role.getQueryWrapper()
                 .like(StringUtils.isNotBlank(role.getRoleName()), "role_name", role.getRoleName())
                 .eq(StringUtils.isNotBlank(role.getRoleKey()), "role_key", role.getRoleKey())
-                .eq(StringUtils.isNotBlank(role.getStatus()), "status", role.getStatus());
+                .eq(StringUtils.isNotBlank(role.getStatus()), "status", role.getStatus())
+                .orderByAsc("role_sort");
 
         Page<SysRole> page = new Page<>();
         page = roleService.listPage(page, role);
@@ -69,7 +71,7 @@ public class SysRoleController
     /**
      * 根据角色编号获取详细信息
      */
-//    @PreAuthorize("@ss.hasPermi('system:role:query')")
+    @PreAuthorize("@ss.hasPermi('system:role:query')")
     @GetMapping(value = "/{roleId}")
     public ResultBean<SysRole> getInfo(@PathVariable Long roleId)
     {
@@ -88,7 +90,7 @@ public class SysRoleController
     /**
      * 新增角色
      */
-//    @PreAuthorize("@ss.hasPermi('system:role:add')")
+    @PreAuthorize("@ss.hasPermi('system:role:add')")
     @Log(title = "角色管理", businessType = BusinessType.INSERT)
     @PostMapping
     public ResultBean<Object> add(@RequestBody SysRole role)
@@ -106,7 +108,7 @@ public class SysRoleController
     /**
      * 修改保存角色
      */
-//    @PreAuthorize("@ss.hasPermi('system:role:edit')")
+    @PreAuthorize("@ss.hasPermi('system:role:edit')")
     @Log(title = "角色管理", businessType = BusinessType.UPDATE)
     @PutMapping
     public ResultBean<Object> edit(@RequestBody SysRole role)
@@ -125,7 +127,7 @@ public class SysRoleController
     /**
      * 修改保存数据权限
      */
-//    @PreAuthorize("@ss.hasPermi('system:role:edit')")
+    @PreAuthorize("@ss.hasPermi('system:role:edit')")
     @Log(title = "角色管理", businessType = BusinessType.UPDATE)
     @PutMapping("/dataScope")
     public ResultBean<Object> dataScope(@RequestBody SysRole role)
@@ -138,7 +140,7 @@ public class SysRoleController
     /**
      * 修改保存菜单权限
      */
-//    @PreAuthorize("@ss.hasPermi('system:role:edit')")
+    @PreAuthorize("@ss.hasPermi('system:role:edit')")
     @Log(title = "角色管理", businessType = BusinessType.UPDATE)
     @PutMapping("/menus")
     public ResultBean<Object> updateMenus(@RequestBody SysRole role)
@@ -150,7 +152,7 @@ public class SysRoleController
     /**
      * 删除角色
      */
-//    @PreAuthorize("@ss.hasPermi('system:role:remove')")
+    @PreAuthorize("@ss.hasPermi('system:role:remove')")
     @Log(title = "角色管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/{roleIds}")
     public ResultBean<Object> remove(@PathVariable Long[] roleIds)
@@ -163,7 +165,7 @@ public class SysRoleController
     /**
      * 状态修改
      */
-//    @PreAuthorize("@ss.hasPermi('system:role:edit')")
+    @PreAuthorize("@ss.hasPermi('system:role:edit')")
     @Log(title = "角色管理", businessType = BusinessType.UPDATE)
     @PutMapping("/changeStatus")
     public ResultBean<Object> changeStatus(@RequestBody SysRole role)

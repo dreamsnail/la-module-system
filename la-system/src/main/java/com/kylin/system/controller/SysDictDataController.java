@@ -11,6 +11,7 @@ import com.kylin.system.service.SysDictDataService;
 import com.kylin.system.service.SysDictTypeService;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Arrays;
@@ -33,7 +34,7 @@ public class SysDictDataController
     @Autowired
     private SysDictTypeService dictTypeService;
 
-//    @PreAuthorize("@ss.hasPermi('system:dict:list')")
+//    @PreAuthorize("@ss.hasPermi('system:dict:data:list')")
     @GetMapping("/list")
     public ResultBean<Page<SysDictData>> list(SysDictData dictData)
     {
@@ -41,7 +42,8 @@ public class SysDictDataController
         dictData.getQueryWrapper()
                 .eq(StringUtils.isNotBlank(dictData.getDictType()),"dict_type", dictData.getDictType())
                 .like(StringUtils.isNotBlank(dictData.getDictLabel()),"dict_label", dictData.getDictLabel())
-                .eq(StringUtils.isNotBlank(dictData.getStatus()),"status", dictData.getStatus());
+                .eq(StringUtils.isNotBlank(dictData.getStatus()),"status", dictData.getStatus())
+                .orderByAsc("dict_sort");
 
         Page<SysDictData> page = new Page<>();
         page = dictDataService.listPage(page, dictData);
@@ -51,7 +53,7 @@ public class SysDictDataController
     /**
      * 查询字典数据详细
      */
-//    @PreAuthorize("@ss.hasPermi('system:dict:query')")
+    @PreAuthorize("@ss.hasPermi('system:dict:data:query')")
     @GetMapping(value = "/{dictCode}")
     public ResultBean<SysDictData> getInfo(@PathVariable Long dictCode)
     {
@@ -63,7 +65,7 @@ public class SysDictDataController
     /**
      * 新增字典类型
      */
-//    @PreAuthorize("@ss.hasPermi('system:dict:add')")
+    @PreAuthorize("@ss.hasPermi('system:dict:data:add')")
     @Log(title = "字典数据", businessType = BusinessType.INSERT)
     @PostMapping
     public ResultBean<Object> add(@RequestBody SysDictData dict)
@@ -79,7 +81,7 @@ public class SysDictDataController
     /**
      * 修改保存字典类型
      */
-//    @PreAuthorize("@ss.hasPermi('system:dict:edit')")
+    @PreAuthorize("@ss.hasPermi('system:dict:data:edit')")
     @Log(title = "字典数据", businessType = BusinessType.UPDATE)
     @PutMapping
     public ResultBean<Object> edit(@RequestBody SysDictData dict)
@@ -93,7 +95,7 @@ public class SysDictDataController
     /**
      * 删除字典类型
      */
-//    @PreAuthorize("@ss.hasPermi('system:dict:remove')")
+    @PreAuthorize("@ss.hasPermi('system:dict:data:remove')")
     @Log(title = "字典类型", businessType = BusinessType.DELETE)
     @DeleteMapping("/{dictCodes}")
     public ResultBean<Object> remove(@PathVariable Long[] dictCodes)

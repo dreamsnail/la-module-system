@@ -38,7 +38,7 @@ public class SysUser extends DataEntity<SysUser>
     /** 用户账号 */
     @Excel(name = "登录名称")
     @NotBlank(message = "用户账号不能为空")
-    @Size(min = 0, max = 30, message = "用户账号长度不能超过30个字符")
+    @Size(min = 0, max = 30, message = "用户账号长度不能超过100个字符")
     private String userName;
 
     /** 用户昵称 */
@@ -69,6 +69,12 @@ public class SysUser extends DataEntity<SysUser>
 
     /** 盐加密 */
     private String salt;
+
+    /** 第三方授权的ID */
+    private String openid;
+    
+    /** 身份证号 */
+    private String idcard;
 
     /** 帐号状态（0正常 1停用） */
     @Excel(name = "帐号状态", dict = "sys_normal_disable")

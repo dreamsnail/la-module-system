@@ -97,7 +97,7 @@ public class SysUserController
     /**
      * 根据用户编号获取详细信息
      */
-//    @PreAuthorize("@ss.hasPermi('system:user:query')")
+    @PreAuthorize("@ss.hasPermi('system:user:query')")
     @GetMapping(value = { "/{userId}" })
     public ResultBean<SysUser> getInfo(@PathVariable(value = "userId", required = false) Long userId)
     {
@@ -121,7 +121,7 @@ public class SysUserController
     /**
      * 新增用户
      */
-//    @PreAuthorize("@ss.hasPermi('system:user:add')")
+    @PreAuthorize("@ss.hasPermi('system:user:add')")
     @Log(title = "用户管理", businessType = BusinessType.INSERT)
     @PostMapping
     public ResultBean<Object> add(@RequestBody SysUser user)
@@ -136,7 +136,7 @@ public class SysUserController
     /**
      * 修改用户
      */
-//    @PreAuthorize("@ss.hasPermi('system:user:edit')")
+    @PreAuthorize("@ss.hasPermi('system:user:edit')")
     @Log(title = "用户管理", businessType = BusinessType.UPDATE)
     @PutMapping
     public ResultBean<Object> edit(@RequestBody SysUser user)
@@ -151,7 +151,7 @@ public class SysUserController
     /**
      * 删除用户
      */
-//    @PreAuthorize("@ss.hasPermi('system:user:remove')")
+    @PreAuthorize("@ss.hasPermi('system:user:remove')")
     @Log(title = "用户管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/{userIds}")
     public ResultBean<Object> remove(@PathVariable Long[] userIds)
@@ -164,7 +164,7 @@ public class SysUserController
     /**
      * 状态修改
      */
-//    @PreAuthorize("@ss.hasPermi('system:user:edit')")
+    @PreAuthorize("@ss.hasPermi('system:user:edit')")
     @Log(title = "用户管理", businessType = BusinessType.UPDATE)
     @PutMapping("/changeStatus")
     public ResultBean<Object> changeStatus(@RequestBody SysUser user)
@@ -198,7 +198,9 @@ public class SysUserController
 
         // 获取用户部门
         SysDept dept = deptService.getById(user.getDeptId());
-        result.put("deptName", dept.getDeptName());
+        if(!Objects.isNull(dept)) {
+            result.put("deptName", dept.getDeptName());
+        }
 
         return ResultBean.onSuccess(result);
     }
@@ -228,7 +230,7 @@ public class SysUserController
     /**
      * 重置密码
      */
-//    @PreAuthorize("@ss.hasPermi('system:user:edit')")
+    @PreAuthorize("@ss.hasPermi('system:user:rest')")
     @Log(title = "用户管理", businessType = BusinessType.UPDATE)
     @PutMapping("/resetPwd")
     public ResultBean<Object> resetPwd(@RequestBody SysUser user)

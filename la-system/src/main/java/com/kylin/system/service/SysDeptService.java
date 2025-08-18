@@ -1,11 +1,13 @@
 package com.kylin.system.service;
 
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
+import com.kylin.common.core.exception.ServiceException;
 import com.kylin.common.core.service.impl.TreeServiceImpl;
 import com.kylin.system.entity.SysDept;
 import com.kylin.system.mapper.SysDeptMapper;
 import org.springframework.stereotype.Service;
 
+import java.io.Serializable;
 import java.util.List;
 
 /**
@@ -54,6 +56,25 @@ public class SysDeptService extends TreeServiceImpl<SysDeptMapper, SysDept>
         // 再更新下dept_id
         mapper.update(null, new UpdateWrapper<SysDept>().set("dept_id", sysDept.getId()).eq("id", sysDept.getId()));
         return count;
+    }
+
+
+    /**
+     * 删除
+     * @param id 主键
+     * @return
+     * @author wuhao
+     * @version 1.0.0 - 2023/4/10
+     */
+    @Override
+    public int delete(Serializable id) {
+        // 判断是否系统内置的部门
+        SysDept dept = getById(id);
+        if (dept.getIsSystem().equals(1)) {
+            throw new ServiceException("系统内置部门不允许删除");
+        }
+
+        return super.delete(id);
     }
 
 }

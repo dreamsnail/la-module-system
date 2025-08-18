@@ -70,8 +70,17 @@ public class SysUser extends DataEntity<SysUser>
     /** 盐加密 */
     private String salt;
 
+    /** 用户类型 */
+    private String userType;
+
     /** 第三方授权的ID */
     private String openid;
+
+    /** 微信公众号ID */
+    private String mpOpenid;
+
+    /** 开放平台unionid */
+    private String unionid;
     
     /** 身份证号 */
     private String idcard;

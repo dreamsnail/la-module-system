@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.kylin.common.core.entity.TreeEntity;
 import com.kylin.common.core.validator.constraint.NotRepeat;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 import javax.validation.constraints.Email;
 import javax.validation.constraints.NotBlank;
@@ -16,6 +17,7 @@ import javax.validation.constraints.Size;
  * 
  * @author wuhao
  */
+@EqualsAndHashCode(callSuper = true)
 @Data
 @TableName("sys_dept")
 @NotRepeat(field = "deptName", message = "部门名称已存在")
@@ -43,6 +45,12 @@ public class SysDept extends TreeEntity<SysDept>
     @Email(message = "邮箱格式不正确")
     @Size(min = 0, max = 50, message = "邮箱长度不能超过50个字符")
     private String email;
+
+    /** 是否系统内置：0否；1是 */
+    private Integer isSystem;
+
+    /** 商家类型：1 系统；2其他扩展 */
+    private String deptType;
 
     @Override
     public String getLabel() {

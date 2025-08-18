@@ -11,7 +11,6 @@ import com.kylin.system.entity.SysDictType;
 import com.kylin.system.service.SysDictTypeService;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -31,7 +30,7 @@ public class SysDictTypeController
     @Autowired
     private SysDictTypeService dictTypeService;
 
-    @PreAuthorize("@ss.hasPermi('system:dict:list')")
+//    @PreAuthorize("@ss.hasPermi('system:dict:list')")
     @GetMapping("/list")
     public ResultBean<Page<SysDictType>> list(SysDictType dictType)
     {
@@ -49,7 +48,7 @@ public class SysDictTypeController
     /**
      * 查询字典类型详细
      */
-    @PreAuthorize("@ss.hasPermi('system:dict:query')")
+//    @PreAuthorize("@ss.hasPermi('system:dict:query')")
     @GetMapping(value = "/{dictId}")
     public ResultBean<SysDictType> getInfo(@PathVariable Long dictId)
     {
@@ -63,7 +62,7 @@ public class SysDictTypeController
     /**
      * 新增字典类型
      */
-    @PreAuthorize("@ss.hasPermi('system:dict:add')")
+//    @PreAuthorize("@ss.hasPermi('system:dict:add')")
     @Log(title = "字典类型", businessType = BusinessType.INSERT)
     @PostMapping
     public ResultBean<Object> add(@RequestBody SysDictType dict)
@@ -77,7 +76,7 @@ public class SysDictTypeController
     /**
      * 修改字典类型
      */
-    @PreAuthorize("@ss.hasPermi('system:dict:edit')")
+//    @PreAuthorize("@ss.hasPermi('system:dict:edit')")
     @Log(title = "字典类型", businessType = BusinessType.UPDATE)
     @PutMapping
     public ResultBean<Object> edit(@RequestBody SysDictType dict)
@@ -91,7 +90,7 @@ public class SysDictTypeController
     /**
      * 删除字典类型
      */
-    @PreAuthorize("@ss.hasPermi('system:dict:remove')")
+//    @PreAuthorize("@ss.hasPermi('system:dict:remove')")
     @Log(title = "字典类型", businessType = BusinessType.DELETE)
     @DeleteMapping("/{dictIds}")
     public ResultBean<Object> remove(@PathVariable Long[] dictIds)
@@ -105,7 +104,7 @@ public class SysDictTypeController
     /**
      * 清空缓存
      */
-    @PreAuthorize("@ss.hasPermi('system:dict:remove')")
+//    @PreAuthorize("@ss.hasPermi('system:dict:remove')")
     @Log(title = "字典类型", businessType = BusinessType.CLEAN)
     @DeleteMapping("/clearCache")
     public ResultBean<Object> clearCache()

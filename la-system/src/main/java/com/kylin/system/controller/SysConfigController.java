@@ -7,12 +7,10 @@ import com.kylin.common.core.validator.Assert;
 import com.kylin.common.core.validator.BeanValidator;
 import com.kylin.common.log.annotation.Log;
 import com.kylin.common.log.enums.BusinessType;
-import com.kylin.common.security.annotation.NoLogin;
 import com.kylin.system.entity.SysConfig;
 import com.kylin.system.service.SysConfigService;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.Serializable;
@@ -35,7 +33,7 @@ public class SysConfigController
     /**
      * 获取参数配置列表
      */
-    @PreAuthorize("@ss.hasPermi('system:config:list')")
+//    @PreAuthorize("@ss.hasPermi('system:config:list')")
     @GetMapping("/list")
     public ResultBean<Page<SysConfig>> list(SysConfig config)
     {
@@ -64,7 +62,7 @@ public class SysConfigController
     /**
      * 新增参数配置
      */
-    @PreAuthorize("@ss.hasPermi('system:config:add')")
+//    @PreAuthorize("@ss.hasPermi('system:config:add')")
 //    @Log(title = "参数管理", businessType = BusinessType.INSERT)
     @PostMapping
     public ResultBean<Serializable> add(@RequestBody SysConfig config)
@@ -139,7 +137,7 @@ public class SysConfigController
     /**
      * 清空缓存
      */
-    @PreAuthorize("@ss.hasPermi('system:config:remove')")
+//    @PreAuthorize("@ss.hasPermi('system:config:remove')")
     @Log(title = "参数管理", businessType = BusinessType.CLEAN)
     @DeleteMapping("/clearCache")
     public ResultBean<Serializable> clearCache()
@@ -152,7 +150,7 @@ public class SysConfigController
      * 获取非系统内置配置列表
      */
     @GetMapping(value = "/custom")
-    @NoLogin("/config/custom")
+//    @NoLogin("/config/custom")
     @JSONSerialized(includes = {"configKey", "configValue"}, clazz = SysConfig.class)
     public ResultBean<List<SysConfig>> getCustomConfig()
     {

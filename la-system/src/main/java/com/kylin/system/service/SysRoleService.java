@@ -72,7 +72,7 @@ public class SysRoleService extends DataServiceImpl<SysRoleMapper, SysRole>
      */
     public List<Long> selectRoleListByUserId(Long userId)
     {
-        return dao1.selectRoleListByUserId(userId);
+        return dao1.selectRoleIdListByUserId(userId);
     }
 
 
@@ -256,6 +256,9 @@ public class SysRoleService extends DataServiceImpl<SysRoleMapper, SysRole>
         {
             checkRoleAllowed(new SysRole(roleId));
             SysRole role = getById(roleId);
+            if(role.getIsSystem() == 1) {
+                throw new ServiceException(String.format("%1$s系统内置角色,不能删除", role.getRoleName()));
+            }
             if (countUserRoleByRoleId(roleId) > 0)
             {
                 throw new ServiceException(String.format("%1$s已分配,不能删除", role.getRoleName()));
@@ -275,5 +278,25 @@ public class SysRoleService extends DataServiceImpl<SysRoleMapper, SysRole>
     @Override
     public void clearCache() {
         redisService.deleteObject(SystemRedisKeys.SYS_ROLE_KEY.key());
+    }
+
+
+
+    /**
+     * 根据用户ID查询角色列表
+     * @author wuhao
+     * @version 1.0 - 2025/8/14
+     */
+    public List<SysRole> getUserRoleListByUserId(Long userId) {
+        return mapper.selectRoleListByUserId(userId);
+    }
+
+    /**
+     * 根据角色key获取权限列表
+     * @author wuhao
+     * @version 1.0 - 2025/8/14
+     */
+    public List<String> getPermissionListByRoleKey(String roleKey) {
+        return roleMenuMapper.selectPermissionListByRoleKey(roleKey);
     }
 }

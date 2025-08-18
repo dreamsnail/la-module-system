@@ -44,4 +44,7 @@ public class Constants {
      * 登录失败
      */
     public static final String LOGIN_FAIL = "Error";
+
+    /** 登录用户会话名称 */
+    public static final String SESSION_LOGIN_USER_NAME = "loginUser";
 }

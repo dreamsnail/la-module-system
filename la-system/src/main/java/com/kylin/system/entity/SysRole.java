@@ -62,6 +62,9 @@ public class SysRole extends DataEntity<SysRole>
     /** 部门组（数据权限） */
     @TableField(exist = false)
     private Long[] deptIds;
+    
+    /** 是否系统内置:0否；1是 */
+    private Integer isSystem;
 
     /** 备注 */
     @Excel(name = "备注")

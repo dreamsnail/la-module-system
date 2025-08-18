@@ -23,7 +23,7 @@ public interface SysRoleMapper extends DataMapper<SysRole>
      * @param userId 用户ID
      * @return 角色列表
      */
-    public List<SysRole> selectRolePermissionByUserId(Long userId);
+    List<SysRole> selectRolePermissionByUserId(Long userId);
 
     /**
      * 根据用户ID获取角色选择框列表
@@ -31,7 +31,7 @@ public interface SysRoleMapper extends DataMapper<SysRole>
      * @param userId 用户ID
      * @return 选中角色ID列表
      */
-    public List<Long> selectRoleListByUserId(Long userId);
+    List<Long> selectRoleIdListByUserId(Long userId);
 
     /**
      * 根据用户ID查询角色
@@ -39,6 +39,13 @@ public interface SysRoleMapper extends DataMapper<SysRole>
      * @param userName 用户名
      * @return 角色列表
      */
-    public List<SysRole> selectRolesByUserName(String userName);
+    List<SysRole> selectRolesByUserName(String userName);
 
+
+    /**
+     * 根据用户ID查询角色列表
+     * @author wuhao
+     * @version 1.0 - 2025/8/14
+     */
+    List<SysRole> selectRoleListByUserId(Long userId);
 }

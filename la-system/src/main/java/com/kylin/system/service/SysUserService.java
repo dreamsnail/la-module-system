@@ -4,7 +4,6 @@ import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.kylin.common.core.enums.UniqueCheck;
 import com.kylin.common.core.exception.ServiceException;
 import com.kylin.common.core.service.impl.DataServiceImpl;
-import com.kylin.common.security.util.SecurityUtils;
 import com.kylin.system.entity.*;
 import com.kylin.system.mapper.*;
 import org.apache.commons.lang3.ObjectUtils;
@@ -321,7 +320,8 @@ public class SysUserService extends DataServiceImpl<SysUserMapper, SysUser> {
                 UniqueCheck result = checkUserNameUnique(user.getUserName());
                 if (UniqueCheck.UNIQUE.equals(result))
                 {
-                    user.setPassword(SecurityUtils.encryptPassword(password));
+                    // todo
+//                    user.setPassword(SecurityUtils.encryptPassword(password));
                     user.setCreateBy(operName);
                     this.insertUser(user);
                     successNum++;
@@ -359,5 +359,6 @@ public class SysUserService extends DataServiceImpl<SysUserMapper, SysUser> {
         }
         return successMsg.toString();
     }
+
 
 }

@@ -1,8 +1,5 @@
 package com.kylin.system.controller;
 
-import com.alibaba.fastjson2.JSON;
-import com.alibaba.fastjson2.JSONArray;
-import com.alibaba.fastjson2.JSONObject;
 import com.kylin.common.core.beans.ResultBean;
 import com.kylin.common.core.constant.Constants;
 import com.kylin.common.core.entity.Page;
@@ -12,13 +9,11 @@ import com.kylin.common.core.validator.Assert;
 import com.kylin.common.core.validator.BeanValidator;
 import com.kylin.common.log.annotation.Log;
 import com.kylin.common.log.enums.BusinessType;
-import com.kylin.common.security.domain.LoginUser;
-import com.kylin.common.security.util.SecurityUtils;
+import com.kylin.system.common.utils.SecurityUtils;
 import com.kylin.system.entity.SysMenu;
 import com.kylin.system.service.SysMenuService;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
@@ -41,7 +36,7 @@ public class SysMenuController
     /**
      * 获取菜单列表
      */
-    @PreAuthorize("@ss.hasPermi('system:menu:list')")
+//    @PreAuthorize("@ss.hasPermi('system:menu:list')")
     @GetMapping("/list")
     public ResultBean<Page<SysMenu>> list(SysMenu menu)
     {
@@ -66,7 +61,7 @@ public class SysMenuController
     @GetMapping("/pages")
     public ResultBean<List<String>> allPages()
     {
-        Long userId = SecurityUtils.getUserId();
+        Long userId = null;//SecurityUtils.getUserId();
         SysMenu menu = new SysMenu();
         menu.setHideInMenu(false);
         List<SysMenu> menuList = menuService.selectMenuList(menu, userId);
@@ -78,7 +73,7 @@ public class SysMenuController
     /**
      * 根据菜单编号获取详细信息
      */
-    @PreAuthorize("@ss.hasPermi('system:menu:query')")
+//    @PreAuthorize("@ss.hasPermi('system:menu:query')")
     @GetMapping(value = "/{menuId}")
     public ResultBean<SysMenu> getInfo(@PathVariable Long menuId)
     {
@@ -89,7 +84,7 @@ public class SysMenuController
     /**
      * 新增菜单
      */
-    @PreAuthorize("@ss.hasPermi('system:menu:add')")
+//    @PreAuthorize("@ss.hasPermi('system:menu:add')")
     @Log(title = "菜单管理", businessType = BusinessType.INSERT)
     @PostMapping
     public ResultBean<Object> add(@RequestBody SysMenu menu)
@@ -110,7 +105,7 @@ public class SysMenuController
     /**
      * 修改菜单
      */
-    @PreAuthorize("@ss.hasPermi('system:menu:edit')")
+//    @PreAuthorize("@ss.hasPermi('system:menu:edit')")
     @Log(title = "菜单管理", businessType = BusinessType.UPDATE)
     @PutMapping
     public ResultBean<Object> edit(@RequestBody SysMenu menu)
@@ -134,7 +129,7 @@ public class SysMenuController
     /**
      * 删除菜单
      */
-    @PreAuthorize("@ss.hasPermi('system:menu:remove')")
+//    @PreAuthorize("@ss.hasPermi('system:menu:remove')")
     @Log(title = "菜单管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/{menuId}")
     public ResultBean<Object> remove(@PathVariable("menuId") Long menuId)
@@ -159,8 +154,7 @@ public class SysMenuController
     @GetMapping("/treeselect")
     public ResultBean<List<SysMenu>> treeselect(SysMenu menu)
     {
-        LoginUser loginUser = SecurityUtils.getLoginUser();
-        Long userId = loginUser.getUserId();
+        Long userId = SecurityUtils.getUserId();
         List<SysMenu> menus = menuService.selectMenuList(menu, userId);
         return ResultBean.onSuccess(menuService.convertChildList(menus, 0L));
     }
@@ -199,6 +193,4 @@ public class SysMenuController
         data.put("routes", menuService.buildMenus(menus));
         return ResultBean.onSuccess(data);
     }
-
-
 }

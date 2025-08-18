@@ -10,12 +10,10 @@ import com.kylin.common.core.entity.Page;
 import com.kylin.common.core.exception.ServiceException;
 import com.kylin.common.core.validator.Assert;
 import com.kylin.common.core.validator.BeanValidator;
-import com.kylin.common.datascope.annotation.DataScope;
 import com.kylin.common.log.annotation.Log;
 import com.kylin.common.log.enums.BusinessType;
 import com.kylin.common.poi.excel.EasyExcelUtil;
 import com.kylin.common.poi.excel.handler.ExcelDictService;
-import com.kylin.common.security.util.SecurityUtils;
 import com.kylin.system.common.utils.PasswordGenerator;
 import com.kylin.system.entity.SysDept;
 import com.kylin.system.entity.SysPost;
@@ -26,7 +24,6 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -71,9 +68,9 @@ public class SysUserController
      * 获取用户列表
      */
     @ApiOperation(value = "获取用户列表")
-    @PreAuthorize("@ss.hasPermi('system:user:list')")
+//    @PreAuthorize("@ss.hasPermi('system:user:list')")
     @GetMapping("/list")
-    @DataScope(userAlias = "t1", deptAlias = "t1")
+//    @DataScope(userAlias = "t1", deptAlias = "t1")
     public ResultBean<Page<SysUser>> list(SysUser user)
     {
         // 构造搜索
@@ -97,7 +94,7 @@ public class SysUserController
     /**
      * 根据用户编号获取详细信息
      */
-    @PreAuthorize("@ss.hasPermi('system:user:query')")
+//    @PreAuthorize("@ss.hasPermi('system:user:query')")
     @GetMapping(value = { "/{userId}" })
     public ResultBean<SysUser> getInfo(@PathVariable(value = "userId", required = false) Long userId)
     {
@@ -121,14 +118,15 @@ public class SysUserController
     /**
      * 新增用户
      */
-    @PreAuthorize("@ss.hasPermi('system:user:add')")
+//    @PreAuthorize("@ss.hasPermi('system:user:add')")
     @Log(title = "用户管理", businessType = BusinessType.INSERT)
     @PostMapping
     public ResultBean<Object> add(@RequestBody SysUser user)
     {
         // 参数校验
         BeanValidator.validate(user);
-        user.setPassword(SecurityUtils.encryptPassword(StringUtils.isNotBlank(user.getPassword())? user.getPassword(): "User@123"));
+        // todo
+//        user.setPassword(SecurityUtils.encryptPassword(StringUtils.isNotBlank(user.getPassword())? user.getPassword(): "User@123"));
         userService.insertUser(user);
         return ResultBean.onSuccess();
     }
@@ -136,7 +134,7 @@ public class SysUserController
     /**
      * 修改用户
      */
-    @PreAuthorize("@ss.hasPermi('system:user:edit')")
+//    @PreAuthorize("@ss.hasPermi('system:user:edit')")
     @Log(title = "用户管理", businessType = BusinessType.UPDATE)
     @PutMapping
     public ResultBean<Object> edit(@RequestBody SysUser user)
@@ -151,7 +149,7 @@ public class SysUserController
     /**
      * 删除用户
      */
-    @PreAuthorize("@ss.hasPermi('system:user:remove')")
+//    @PreAuthorize("@ss.hasPermi('system:user:remove')")
     @Log(title = "用户管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/{userIds}")
     public ResultBean<Object> remove(@PathVariable Long[] userIds)
@@ -164,7 +162,7 @@ public class SysUserController
     /**
      * 状态修改
      */
-    @PreAuthorize("@ss.hasPermi('system:user:edit')")
+//    @PreAuthorize("@ss.hasPermi('system:user:edit')")
     @Log(title = "用户管理", businessType = BusinessType.UPDATE)
     @PutMapping("/changeStatus")
     public ResultBean<Object> changeStatus(@RequestBody SysUser user)
@@ -172,37 +170,6 @@ public class SysUserController
         userService.checkUserAllowed(user);
         userService.updateStatus(user.getId(), user.getStatus());
         return ResultBean.onSuccess();
-    }
-
-
-    /**
-     * 获取用户信息
-     */
-    @GetMapping("getInfo")
-    public ResultBean<Object> getInfo()
-    {
-        Long userId = SecurityUtils.getUserId();
-        // 角色集合
-        Set<String> roles = permissionService.getRolePermission(userId);
-        // 权限集合
-        Set<String> permissions = permissionService.getMenuPermission(userId);
-
-        SysUser user = userService.getById(userId);
-        if(user == null) {
-            throw new ServiceException("用户不存在");
-        }
-
-        JSONObject result = JSON.parseObject(JSON.toJSONString(user));
-        result.put("roles", roles);
-        result.put("permissions", permissions);
-
-        // 获取用户部门
-        SysDept dept = deptService.getById(user.getDeptId());
-        if(!Objects.isNull(dept)) {
-            result.put("deptName", dept.getDeptName());
-        }
-
-        return ResultBean.onSuccess(result);
     }
 
     /**
@@ -230,30 +197,35 @@ public class SysUserController
     /**
      * 重置密码
      */
-    @PreAuthorize("@ss.hasPermi('system:user:rest')")
+//    @PreAuthorize("@ss.hasPermi('system:user:rest')")
     @Log(title = "用户管理", businessType = BusinessType.UPDATE)
     @PutMapping("/resetPwd")
     public ResultBean<Object> resetPwd(@RequestBody SysUser user)
     {
-        userService.checkUserAllowed(user);
-        user.setPassword(SecurityUtils.encryptPassword(user.getPassword()));
-        userService.resetUserPwd(user.getId(), user.getPassword());
-
-        return ResultBean.onSuccess();
+//        userService.checkUserAllowed(user);
+//        user.setPassword(SecurityUtils.encryptPassword(user.getPassword()));
+//        userService.resetUserPwd(user.getId(), user.getPassword());
+//
+//        return ResultBean.onSuccess();
+        // todo
+        return null;
     }
 
     @Log(title = "用户管理", businessType = BusinessType.UPDATE)
     @PutMapping("/resetPassword")
     public ResultBean<Object> resetPwdNew(@RequestBody SysUser user)
     {
-        userService.checkUserAllowed(user);
-        String newPassword = PasswordGenerator.generatePassword(12);
-        user.setPassword(SecurityUtils.encryptPassword(newPassword));
-        userService.resetUserPwd(user.getId(), user.getPassword());
+//        userService.checkUserAllowed(user);
+//        String newPassword = PasswordGenerator.generatePassword(12);
+//        user.setPassword(SecurityUtils.encryptPassword(newPassword));
+//        userService.resetUserPwd(user.getId(), user.getPassword());
+//
+//        Map<String, String> res = new HashMap<>();
+//        res.put("password", newPassword);
+//        return ResultBean.onSuccess(res);
+        // todo
 
-        Map<String, String> res = new HashMap<>();
-        res.put("password", newPassword);
-        return ResultBean.onSuccess(res);
+        return ResultBean.onSuccess();
     }
 
     @Log(title = "用户管理", businessType = BusinessType.EXPORT)
@@ -280,15 +252,16 @@ public class SysUserController
     @PostMapping("/importData")
     public ResultBean<Object> importData(MultipartFile file, boolean updateSupport)
     {
-        String message = "";
-        try {
-            List<SysUser> list = EasyExcelUtil.importExcel(file, 1, 1,true, SysUser.class);
-            message = userService.importUser(list, updateSupport, SecurityUtils.getUserId());
-        } catch (Exception e) {
-            return ResultBean.onFail("导入失败，请检查格式是否正确！");
-        }
-        return new ResultBean<>(GlobalResultCode.SUCCESS.getCode(), message);
-
+//        String message = "";
+//        try {
+//            List<SysUser> list = EasyExcelUtil.importExcel(file, 1, 1,true, SysUser.class);
+//            message = userService.importUser(list, updateSupport, SecurityUtils.getUserId());
+//        } catch (Exception e) {
+//            return ResultBean.onFail("导入失败，请检查格式是否正确！");
+//        }
+//        return new ResultBean<>(GlobalResultCode.SUCCESS.getCode(), message);
+        // todo
+        return null;
     }
 
     @PostMapping("/importTemplate")

@@ -1,22 +1,26 @@
 package com.kylin.system.common.security.login;
 
-import com.kylin.common.core.entity.DataEntity;
-import com.kylin.common.core.util.ServletUtils;
-import com.kylin.common.security.config.LoginProperties;
-import com.kylin.common.security.domain.LoginUser;
-import com.kylin.common.security.service.handler.LoginHandler;
-import com.kylin.common.security.util.SecurityUtils;
+import cn.dev33.satoken.stp.SaTokenInfo;
+import cn.dev33.satoken.stp.StpUtil;
+import com.alibaba.fastjson2.JSONObject;
+import com.kylin.common.core.beans.GlobalResultCode;
+import com.kylin.common.core.exception.LoginException;
+import com.kylin.common.core.validator.Assert;
+import com.kylin.system.common.domain.LoginUser;
+import com.kylin.system.common.utils.Constants;
+import com.kylin.system.common.utils.SecurityUtils;
+import com.kylin.system.entity.SysRole;
 import com.kylin.system.entity.SysUser;
-import com.kylin.system.service.SysPermissionService;
+import com.kylin.system.service.SysRoleService;
 import com.kylin.system.service.SysUserService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Component;
 
 import javax.servlet.http.HttpServletRequest;
+import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * 用户名密码登录
@@ -30,7 +34,7 @@ public class PasswordLoginHandler implements LoginHandler {
     @Autowired
     private SysUserService userService;
     @Autowired
-    private SysPermissionService permissionService;
+    private SysRoleService roleService;
 
     // 认证模式
     private static final String GRANT_TYPE = "password";
@@ -39,34 +43,43 @@ public class PasswordLoginHandler implements LoginHandler {
     private static final String PARAM_PASSWORD = "password";
 
     @Override
-    public LoginUser handle(HttpServletRequest request) {
-        String username = request.getParameter(PARAM_USERNAME);
-        String password = request.getParameter(PARAM_PASSWORD);
+    public SaTokenInfo handle(JSONObject params, HttpServletRequest request) {
+        String username = params.getString(PARAM_USERNAME);
+        String password = params.getString(PARAM_PASSWORD);
+        Assert.isBlank("用户名和密码不能为空", username, password);
+
         // 认证处理..... 成功返回用户,其他抛出异常
         SysUser user = userService.selectUserByUserName(username);
         if(user == null) {
-            throw new UsernameNotFoundException("user not found");
+            throw new LoginException(GlobalResultCode.UNAUTHORIZED.getCode(), "账号或密码错误");
         }
 
-        // todo 密码校验
+        // 密码校验
         boolean checkPassword = SecurityUtils.matchesPassword(password, user.getPassword());
         if(!checkPassword) {
-            throw new BadCredentialsException("密码错误");
+            throw new LoginException(GlobalResultCode.UNAUTHORIZED.getCode(), "账号或密码错误");
         }
 
-        Set<String> roles = permissionService.getRolePermission(user.getId());
-        // 权限集合
-        Set<String> permissions = permissionService.getMenuPermission(user.getId());
+        StpUtil.login(user.getId());
 
-        LoginUser loginUser = new LoginUser(user.getId(),user.getUserName(),user.getPassword());
-        loginUser.setNickName(user.getNickName());
-        loginUser.setPhone(user.getPhone());
-        loginUser.setDeptId(user.getDeptId());
-        loginUser.setPermissions(permissions);
-        loginUser.setRoles(roles);
-        loginUser.setEnable(DataEntity.STATUS_NORMAL.equalsIgnoreCase(user.getStatus()));
+        // 查询角色
+        List<SysRole> roleList = roleService.getUserRoleListByUserId(user.getId());
+        Set<String> roles = roleList.stream().map(SysRole::getRoleKey).collect(Collectors.toSet());
 
-        return loginUser;
+        // 放入数据缓存
+        LoginUser loingUser = LoginUser.builder()
+                .userId(user.getId())
+                .username(user.getUserName())
+                .nickName(user.getNickName())
+                .avatar(user.getAvatar())
+                .phone(user.getPhone())
+                .openid(user.getOpenid())
+                .deptId(user.getDeptId())
+                .roles(roles)
+                .build();
+        StpUtil.getSession().set(Constants.SESSION_LOGIN_USER_NAME, loingUser);
+
+        return StpUtil.getTokenInfo();
     }
     
     /**
@@ -84,17 +97,5 @@ public class PasswordLoginHandler implements LoginHandler {
     @Override
     public String getGrantType() {
         return GRANT_TYPE;
-    }
-
-    @Override
-    public LoginProperties getLoginProperties() {
-        LoginProperties loginProperties = new LoginProperties();
-        loginProperties.setEnableCaptcha(true);
-        // 7天
-        loginProperties.setExpireTimes(7 * 24 * 60 * 60L);
-        // 30天
-        loginProperties.setRefreshTokenTimes(30 * 24 * 60 * 60L);
-
-        return loginProperties;
     }
 }

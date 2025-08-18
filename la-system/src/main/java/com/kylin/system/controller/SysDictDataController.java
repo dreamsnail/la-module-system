@@ -11,7 +11,6 @@ import com.kylin.system.service.SysDictDataService;
 import com.kylin.system.service.SysDictTypeService;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Arrays;
@@ -53,7 +52,7 @@ public class SysDictDataController
     /**
      * 查询字典数据详细
      */
-    @PreAuthorize("@ss.hasPermi('system:dict:data:query')")
+//    @PreAuthorize("@ss.hasPermi('system:dict:data:query')")
     @GetMapping(value = "/{dictCode}")
     public ResultBean<SysDictData> getInfo(@PathVariable Long dictCode)
     {
@@ -65,7 +64,7 @@ public class SysDictDataController
     /**
      * 新增字典类型
      */
-    @PreAuthorize("@ss.hasPermi('system:dict:data:add')")
+//    @PreAuthorize("@ss.hasPermi('system:dict:data:add')")
     @Log(title = "字典数据", businessType = BusinessType.INSERT)
     @PostMapping
     public ResultBean<Object> add(@RequestBody SysDictData dict)
@@ -81,7 +80,7 @@ public class SysDictDataController
     /**
      * 修改保存字典类型
      */
-    @PreAuthorize("@ss.hasPermi('system:dict:data:edit')")
+//    @PreAuthorize("@ss.hasPermi('system:dict:data:edit')")
     @Log(title = "字典数据", businessType = BusinessType.UPDATE)
     @PutMapping
     public ResultBean<Object> edit(@RequestBody SysDictData dict)
@@ -95,7 +94,7 @@ public class SysDictDataController
     /**
      * 删除字典类型
      */
-    @PreAuthorize("@ss.hasPermi('system:dict:data:remove')")
+//    @PreAuthorize("@ss.hasPermi('system:dict:data:remove')")
     @Log(title = "字典类型", businessType = BusinessType.DELETE)
     @DeleteMapping("/{dictCodes}")
     public ResultBean<Object> remove(@PathVariable Long[] dictCodes)

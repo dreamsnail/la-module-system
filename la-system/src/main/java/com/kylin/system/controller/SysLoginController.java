@@ -1,20 +1,31 @@
 package com.kylin.system.controller;
 
-import com.alibaba.fastjson.JSONObject;
+import cn.dev33.satoken.stp.SaTokenInfo;
+import cn.dev33.satoken.stp.StpUtil;
+import com.alibaba.fastjson2.JSON;
+import com.alibaba.fastjson2.JSONObject;
+import com.alibaba.fastjson2.filter.SimplePropertyPreFilter;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.kylin.common.core.beans.ResultBean;
 import com.kylin.common.core.exception.ServiceException;
 import com.kylin.common.core.validator.Assert;
 import com.kylin.common.redis.service.RedisService;
-import com.kylin.common.security.service.CaptchaService;
-import com.kylin.common.security.util.SecurityUtils;
+import com.kylin.system.common.security.StpInterfaceImpl;
+import com.kylin.system.common.security.login.LoginHandler;
+import com.kylin.system.common.security.login.LoginHandlerFactory;
+import com.kylin.system.common.utils.Constants;
+import com.kylin.system.common.utils.SecurityUtils;
+import com.kylin.system.entity.SysDept;
 import com.kylin.system.entity.SysUser;
+import com.kylin.system.service.CaptchaService;
+import com.kylin.system.service.SysDeptService;
 import com.kylin.system.service.SysUserService;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpServletRequest;
+import java.util.*;
 
 /**
  * 登录相关接口
@@ -36,22 +47,78 @@ public class SysLoginController {
     @Autowired
     private SysUserService userService;
 
+    @Autowired
+    private SysDeptService deptService;
+
+    @Autowired
+    private StpInterfaceImpl stpInterface;
+
     /**
      * 获取验证码
-     * @return
-     * @author wuhao
      */
     @RequestMapping("/code")
     public ResultBean<Object> getCode() {
         return captchaService.createCaptcha();
     }
 
+    /**
+     * 用户登录
+     */
+    @PostMapping("/auth/login")
+    public ResultBean<Object> login(@RequestBody  JSONObject params) {
+        String grantType = params.getString("grant_type");
+        // 是否带上user信息
+        String showUser = params.getString("user");
+        Assert.isBlank("授权模式不能为空",grantType);
+        LoginHandlerFactory loginHandlerFactory = new LoginHandlerFactory();
+        LoginHandler loginHandler = loginHandlerFactory.getLoginHandler(grantType);
+        if(loginHandler == null) {
+            throw new ServiceException("不支持该授权模式");
+        }
+        SaTokenInfo tokenInfo = loginHandler.handle(params,request);
+        Map<String,Object> resMap = new HashMap<>();
+        resMap.put("access_token",tokenInfo.getTokenValue());
+        resMap.put("expires_time",tokenInfo.getTokenTimeout()+"");
+        if(StringUtils.isNotBlank(showUser) && showUser.equals("true")) {
+            resMap.put("user",StpUtil.getSession().get(Constants.SESSION_LOGIN_USER_NAME));
+        }
+        return ResultBean.onSuccess(resMap);
+    }
+
+    /**
+     * 获取用户信息
+     */
+    @GetMapping("/user/info")
+    public ResultBean<Object> getInfo()
+    {
+        Long userId = SecurityUtils.getUserId();
+        // 角色集合
+        List<String> roles = stpInterface.getRoleList(StpUtil.getLoginId(),"");
+        // 权限集合
+        List<String> permissions = stpInterface.getPermissionList(StpUtil.getLoginId(),"");
+
+        SysUser user = userService.getById(userId);
+        if(user == null) {
+            throw new ServiceException("用户不存在");
+        }
+
+        SimplePropertyPreFilter filter = new SimplePropertyPreFilter();
+        filter.getIncludes().addAll(Arrays.asList("id", "nickName", "phone", "email", "sex", "userType", "deptId"));
+        JSONObject result = JSON.parseObject(JSON.toJSONString(user,filter));
+        result.put("roles", roles);
+        result.put("permissions", permissions);
+
+        // 获取用户部门
+        SysDept dept = deptService.getById(user.getDeptId());
+        if(!Objects.isNull(dept)) {
+            result.put("deptName", dept.getDeptName());
+        }
+
+        return ResultBean.onSuccess(result);
+    }
 
     /**
      * 修改个人信息
-     * @return
-     * @author wuhao
-     * @version 1.0.0 - 2024/11/25
      */
     @PutMapping("/user/modify")
     public ResultBean<Object> modifyInfo(@RequestBody SysUser user) {
@@ -60,15 +127,12 @@ public class SysLoginController {
                 .set("sex", user.getSex())
                 .set(StringUtils.isNotEmpty(user.getPhone()),"phone", user.getPhone())
                 .set(StringUtils.isNotEmpty(user.getEmail()),"email", user.getEmail())
-                .eq("id", SecurityUtils.getUserId()));
+                .eq("id", StpUtil.getLoginId()));
         return ResultBean.onSuccess();
     }
 
     /**
      * 修改密码
-     * @return
-     * @author wuhao
-     * @version 1.0.0 - 2024/11/25
      */
     @PostMapping("/user/modify/password")
     public ResultBean<Object> modifyPassword(@RequestBody JSONObject params) {
@@ -87,20 +151,11 @@ public class SysLoginController {
 
     /**
      * 退出登录
-     * @return
-     * @author wuhao
      */
-//    @GetMapping("logout")
-//    public ResultBean<Object> logout() {
-//        // 1.获取Token字符串，token 置于 header 里
-//        String token = request.getHeader("token");
-//        if (!StringUtils.hasText(token)) {
-//            token = request.getParameter("token");
-//        }
-//        Claims claims = JwtUtils.parseJwt(token);
-//        ClaimsInfo claimsInfo = JSON.parseObject(claims.getSubject(), ClaimsInfo.class);
-//        redisService.deleteObject(claimsInfo.getTokenKey());
-//        return ResultBean.onSuccess();
-//    }
+    @PostMapping("logout")
+    public ResultBean<Object> logout() {
+        StpUtil.logout();
+        return ResultBean.onSuccess();
+    }
 
 }

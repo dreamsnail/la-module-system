@@ -1,5 +1,6 @@
 package com.kylin.system.controller;
 
+import cn.dev33.satoken.annotation.SaIgnore;
 import com.kylin.common.core.beans.ResultBean;
 import com.kylin.common.core.entity.Page;
 import com.kylin.common.core.validator.Assert;
@@ -116,6 +117,7 @@ public class SysDictDataController
     /**
      * 根据字典类型查询字典数据信息
      */
+    @SaIgnore
     @GetMapping(value = "/types")
     public ResultBean<Map<String,List<SysDictData>>> dictTypes(String dictTypes)
     {

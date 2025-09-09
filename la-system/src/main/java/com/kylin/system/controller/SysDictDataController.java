@@ -1,6 +1,7 @@
 package com.kylin.system.controller;
 
 import cn.dev33.satoken.annotation.SaIgnore;
+import com.kylin.common.core.annotation.JSONSerialized;
 import com.kylin.common.core.beans.ResultBean;
 import com.kylin.common.core.entity.Page;
 import com.kylin.common.core.validator.Assert;
@@ -119,6 +120,7 @@ public class SysDictDataController
      */
     @SaIgnore
     @GetMapping(value = "/types")
+    @JSONSerialized(clazz = SysDictData.class, includes = {"dictLabel", "dictValue"})
     public ResultBean<Map<String,List<SysDictData>>> dictTypes(String dictTypes)
     {
         Map<String, List<SysDictData>> dictTypeMap = Arrays.stream(dictTypes.split(","))

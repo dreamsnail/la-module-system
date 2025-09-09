@@ -2,9 +2,9 @@ package com.kylin.system.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.kylin.common.core.exception.CheckException;
+import com.kylin.common.core.security.SecurityUtils;
 import com.kylin.common.core.service.impl.TreeServiceImpl;
 import com.kylin.system.common.utils.Constants;
-import com.kylin.system.common.utils.SecurityUtils;
 import com.kylin.system.entity.SysMenu;
 import com.kylin.system.entity.SysUser;
 import com.kylin.system.mapper.SysMenuMapper;

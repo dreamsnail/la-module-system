@@ -5,11 +5,8 @@ import cn.dev33.satoken.stp.StpUtil;
 import com.alibaba.fastjson2.JSONObject;
 import com.kylin.common.core.beans.GlobalResultCode;
 import com.kylin.common.core.exception.LoginException;
+import com.kylin.common.core.security.SecurityUtils;
 import com.kylin.common.core.validator.Assert;
-import com.kylin.system.common.domain.LoginUser;
-import com.kylin.system.common.utils.Constants;
-import com.kylin.system.common.utils.SecurityUtils;
-import com.kylin.system.entity.SysRole;
 import com.kylin.system.entity.SysUser;
 import com.kylin.system.service.SysRoleService;
 import com.kylin.system.service.SysUserService;
@@ -18,9 +15,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import javax.servlet.http.HttpServletRequest;
-import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
  * 用户名密码登录
@@ -61,23 +55,6 @@ public class PasswordLoginHandler implements LoginHandler {
         }
 
         StpUtil.login(user.getId());
-
-        // 查询角色
-        List<SysRole> roleList = roleService.getUserRoleListByUserId(user.getId());
-        Set<String> roles = roleList.stream().map(SysRole::getRoleKey).collect(Collectors.toSet());
-
-        // 放入数据缓存
-        LoginUser loingUser = LoginUser.builder()
-                .userId(user.getId())
-                .username(user.getUserName())
-                .nickName(user.getNickName())
-                .avatar(user.getAvatar())
-                .phone(user.getPhone())
-                .openid(user.getOpenid())
-                .deptId(user.getDeptId())
-                .roles(roles)
-                .build();
-        StpUtil.getSession().set(Constants.SESSION_LOGIN_USER_NAME, loingUser);
 
         return StpUtil.getTokenInfo();
     }

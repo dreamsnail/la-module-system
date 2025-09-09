@@ -8,13 +8,14 @@ import com.alibaba.fastjson2.filter.SimplePropertyPreFilter;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.kylin.common.core.beans.ResultBean;
 import com.kylin.common.core.exception.ServiceException;
+import com.kylin.common.core.security.SecurityUtils;
+import com.kylin.common.core.security.domin.LoginUser;
 import com.kylin.common.core.validator.Assert;
 import com.kylin.common.redis.service.RedisService;
 import com.kylin.system.common.security.StpInterfaceImpl;
 import com.kylin.system.common.security.login.LoginHandler;
 import com.kylin.system.common.security.login.LoginHandlerFactory;
 import com.kylin.system.common.utils.Constants;
-import com.kylin.system.common.utils.SecurityUtils;
 import com.kylin.system.entity.SysDept;
 import com.kylin.system.entity.SysUser;
 import com.kylin.system.service.CaptchaService;
@@ -93,7 +94,7 @@ public class SysLoginController {
     {
         Long userId = SecurityUtils.getUserId();
         // 角色集合
-        List<String> roles = stpInterface.getRoleList(StpUtil.getLoginId(),"");
+        Set<String> roles = new HashSet<>(stpInterface.getRoleList(StpUtil.getLoginId(),""));
         // 权限集合
         List<String> permissions = stpInterface.getPermissionList(StpUtil.getLoginId(),"");
 
@@ -113,6 +114,19 @@ public class SysLoginController {
         if(!Objects.isNull(dept)) {
             result.put("deptName", dept.getDeptName());
         }
+
+        // 放入数据缓存
+        LoginUser loingUser = LoginUser.builder()
+                .userId(user.getId())
+                .username(user.getUserName())
+                .nickName(user.getNickName())
+                .avatar(user.getAvatar())
+                .phone(user.getPhone())
+                .openid(user.getOpenid())
+                .deptId(user.getDeptId())
+                .roles(roles)
+                .build();
+        StpUtil.getSession().set(Constants.SESSION_LOGIN_USER_NAME, loingUser);
 
         return ResultBean.onSuccess(result);
     }
@@ -152,7 +166,7 @@ public class SysLoginController {
     /**
      * 退出登录
      */
-    @PostMapping("logout")
+    @PostMapping("/auth/logout")
     public ResultBean<Object> logout() {
         StpUtil.logout();
         return ResultBean.onSuccess();

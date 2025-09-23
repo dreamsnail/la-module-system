@@ -3,6 +3,7 @@ package com.kylin.system.service;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.kylin.common.core.enums.UniqueCheck;
 import com.kylin.common.core.exception.ServiceException;
+import com.kylin.common.core.security.SecurityUtils;
 import com.kylin.common.core.service.impl.DataServiceImpl;
 import com.kylin.system.entity.*;
 import com.kylin.system.mapper.*;
@@ -152,6 +153,9 @@ public class SysUserService extends DataServiceImpl<SysUserMapper, SysUser> {
     {
         // 新增用户信息
         user.perInsert();
+        if(StringUtils.isBlank(user.getPassword())) {
+            user.setPassword(SecurityUtils.encryptPassword("User@123"));
+        }
         int rows = mapper.insert(user);
         // 新增用户岗位关联
         insertUserPost(user);

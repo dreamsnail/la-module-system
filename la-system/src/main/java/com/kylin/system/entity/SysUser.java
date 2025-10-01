@@ -85,6 +85,9 @@ public class SysUser extends DataEntity<SysUser>
     /** 身份证号 */
     private String idcard;
 
+    /** 扩展字段 */
+    private String expand;
+
     /** 帐号状态（0正常 1停用） */
     @Excel(name = "帐号状态", dict = "sys_normal_disable")
     private String status;

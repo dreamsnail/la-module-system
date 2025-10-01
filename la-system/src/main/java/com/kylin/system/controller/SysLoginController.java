@@ -104,7 +104,7 @@ public class SysLoginController {
         }
 
         SimplePropertyPreFilter filter = new SimplePropertyPreFilter();
-        filter.getIncludes().addAll(Arrays.asList("id", "nickName", "phone", "email", "sex", "userType", "deptId"));
+        filter.getIncludes().addAll(Arrays.asList("id", "nickName", "phone", "email", "sex", "userType", "deptId","expand"));
         JSONObject result = JSON.parseObject(JSON.toJSONString(user,filter));
         result.put("roles", roles);
         result.put("permissions", permissions);

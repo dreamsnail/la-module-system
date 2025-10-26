@@ -151,6 +151,11 @@ public class SysUserService extends DataServiceImpl<SysUserMapper, SysUser> {
     @Transactional(rollbackFor = Exception.class)
     public int insertUser(SysUser user)
     {
+        // 验证是否存在这个用户
+        UniqueCheck result = checkUserNameUnique(user.getUserName());
+        if (result != UniqueCheck.UNIQUE) {
+            throw new ServiceException("新增用户'" + user.getUserName() + "'失败，登录账号已存在");
+        }
         // 新增用户信息
         user.perInsert();
         if(StringUtils.isBlank(user.getPassword())) {

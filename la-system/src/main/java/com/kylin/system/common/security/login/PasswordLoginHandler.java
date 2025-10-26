@@ -47,6 +47,10 @@ public class PasswordLoginHandler implements LoginHandler {
         if(user == null) {
             throw new LoginException(GlobalResultCode.UNAUTHORIZED.getCode(), "账号或密码错误");
         }
+        // 账号还未启用
+        if(user.getStatus().equals(SysUser.STATUS_DISABLE)) {
+            throw new LoginException(GlobalResultCode.UNAUTHORIZED.getCode(), "账号还未启用或已禁用");
+        }
 
         // 密码校验
         boolean checkPassword = SecurityUtils.matchesPassword(password, user.getPassword());

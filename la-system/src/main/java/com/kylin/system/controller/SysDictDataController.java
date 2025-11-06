@@ -19,6 +19,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import com.kylin.system.model.DictDataDTO;
 
 /**
  * 数据字典信息
@@ -129,6 +130,18 @@ public class SysDictDataController
                         item -> dictTypeService.selectDictDataByType(item)
                 ));
         return ResultBean.onSuccess(dictTypeMap);
+    }
+
+    /**
+     * 获取所有字典数据(前端使用)
+     * 返回格式: {dict_type: [{dict_label: "标签", dict_value: "值", css_class: "", list_class: ""}]}
+     */
+    @SaIgnore
+    @GetMapping(value = "/all")
+    public ResultBean<Map<String, List<DictDataDTO>>> getAllDictData()
+    {
+        Map<String, List<DictDataDTO>> result = dictDataService.getAllDictData();
+        return ResultBean.onSuccess(result);
     }
 
 }

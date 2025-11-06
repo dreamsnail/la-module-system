@@ -51,6 +51,9 @@ public class SysConfig extends DataEntity<SysConfig>
     /** 参数分组 */
     private String configGroup;
 
+    /** 参数分组名称 */
+    private String configGroupName;
+
     /** 表单类型 */
     private String formType;
 

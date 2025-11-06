@@ -1,14 +1,23 @@
 package com.kylin.system.service;
 
+import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
 import com.baomidou.mybatisplus.core.toolkit.ObjectUtils;
 import com.kylin.common.core.exception.CheckException;
 import com.kylin.common.core.service.impl.DataServiceImpl;
+import com.kylin.common.redis.service.RedisService;
+import com.kylin.system.common.enums.SystemRedisKeys;
 import com.kylin.system.common.utils.DictUtils;
 import com.kylin.system.entity.SysDictData;
 import com.kylin.system.mapper.SysDictDataMapper;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+import com.kylin.system.model.DictDataDTO;
 
 /**
  * 字典 业务层处理
@@ -18,6 +27,10 @@ import java.util.Arrays;
 @Service
 public class SysDictDataService extends DataServiceImpl<SysDictDataMapper, SysDictData>
 {
+
+    @Autowired
+    private RedisService redisService;
+
     /** 字典类型字段值 */
     private static final String DICT_TYPE_FIELD = "dict_type";
 
@@ -137,6 +150,46 @@ public class SysDictDataService extends DataServiceImpl<SysDictDataMapper, SysDi
         }
     }
 
+    /**
+     * 获取所有的数据字典值(前端使用）
+     * 返回格式: {dict_type: [{dict_label: "标签", dict_value: "值", css_class: "", list_class: ""}]}
+     */
+    public Map<String, List<DictDataDTO>> getAllDictData() {
+        List<SysDictData> list = redisService.getCacheList(SystemRedisKeys.SYS_DICT_DATA_KEY.key());
+        if(CollectionUtils.isEmpty(list)) {
+            SysDictData where = new SysDictData();
+            // 只查询状态正常的字典数据
+            where.getQueryWrapper().eq("status", "0").orderByAsc("dict_sort");
+            list = mapper.selectList(where.getQueryWrapper());
+            if(!CollectionUtils.isEmpty(list)) {
+                redisService.setCacheList(SystemRedisKeys.SYS_DICT_DATA_KEY.key(), list);
+            }
+        }
 
+        // 根据dict_type聚合并转换为DTO格式
+        Map<String, List<DictDataDTO>> result = list.stream()
+                .filter(item -> "0".equals(item.getStatus())) // 过滤状态正常的数据
+                .collect(Collectors.groupingBy(
+                        SysDictData::getDictType,
+                        Collectors.mapping(
+                                item -> new DictDataDTO(
+                                        item.getDictLabel(),
+                                        item.getDictValue(),
+                                        item.getCssClass(),
+                                        item.getListClass()
+                                ),
+                                Collectors.toList()
+                        )
+                ));
+        
+        return result;
+    }
+
+    /**
+     * 清理缓存
+     */
+    protected void clearCache() {
+        redisService.deleteObject(SystemRedisKeys.SYS_DICT_DATA_KEY.key());
+    }
 
 }

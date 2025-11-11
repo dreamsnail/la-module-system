@@ -1,5 +1,6 @@
 package com.kylin.system.controller;
 
+import cn.dev33.satoken.annotation.SaIgnore;
 import com.kylin.common.core.annotation.JSONSerialized;
 import com.kylin.common.core.beans.ResultBean;
 import com.kylin.common.core.entity.Page;
@@ -117,6 +118,7 @@ public class SysConfigController
     /**
      * 根据参数键名查询参数值
      */
+    @SaIgnore
     @GetMapping(value = "/configKey/{configKey}")
     public ResultBean<Serializable> getConfigKey(@PathVariable String configKey)
     {

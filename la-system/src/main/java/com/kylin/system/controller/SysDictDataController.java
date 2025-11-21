@@ -1,5 +1,6 @@
 package com.kylin.system.controller;
 
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import cn.dev33.satoken.annotation.SaIgnore;
 import com.kylin.common.core.annotation.JSONSerialized;
 import com.kylin.common.core.beans.ResultBean;
@@ -23,7 +24,7 @@ import com.kylin.system.model.DictDataDTO;
 
 /**
  * 数据字典信息
- * 
+ *
  * @author wuhao
  */
 @RestController
@@ -32,11 +33,11 @@ public class SysDictDataController
 {
     @Autowired
     private SysDictDataService dictDataService;
-    
+
     @Autowired
     private SysDictTypeService dictTypeService;
 
-//    @PreAuthorize("@ss.hasPermi('system:dict:data:list')")
+    @SaCheckPermission("system:dict:data:list")
     @GetMapping("/list")
     public ResultBean<Page<SysDictData>> list(SysDictData dictData)
     {
@@ -55,7 +56,7 @@ public class SysDictDataController
     /**
      * 查询字典数据详细
      */
-//    @PreAuthorize("@ss.hasPermi('system:dict:data:query')")
+    @SaCheckPermission("system:dict:data:query")
     @GetMapping(value = "/{dictCode}")
     public ResultBean<SysDictData> getInfo(@PathVariable Long dictCode)
     {
@@ -67,7 +68,7 @@ public class SysDictDataController
     /**
      * 新增字典类型
      */
-//    @PreAuthorize("@ss.hasPermi('system:dict:data:add')")
+    @SaCheckPermission("system:dict:data:add")
     @Log(title = "字典数据", businessType = BusinessType.INSERT)
     @PostMapping
     public ResultBean<Object> add(@RequestBody SysDictData dict)
@@ -83,7 +84,7 @@ public class SysDictDataController
     /**
      * 修改保存字典类型
      */
-//    @PreAuthorize("@ss.hasPermi('system:dict:data:edit')")
+    @SaCheckPermission("system:dict:data:edit")
     @Log(title = "字典数据", businessType = BusinessType.UPDATE)
     @PutMapping
     public ResultBean<Object> edit(@RequestBody SysDictData dict)
@@ -97,7 +98,7 @@ public class SysDictDataController
     /**
      * 删除字典类型
      */
-//    @PreAuthorize("@ss.hasPermi('system:dict:data:remove')")
+    @SaCheckPermission("system:dict:data:remove")
     @Log(title = "字典类型", businessType = BusinessType.DELETE)
     @DeleteMapping("/{dictCodes}")
     public ResultBean<Object> remove(@PathVariable Long[] dictCodes)

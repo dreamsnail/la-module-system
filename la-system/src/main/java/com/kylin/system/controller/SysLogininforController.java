@@ -1,5 +1,6 @@
 package com.kylin.system.controller;
 
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.kylin.common.core.beans.ResultBean;
 import com.kylin.common.core.entity.Page;
 import com.kylin.common.core.util.DateTimeUtils;
@@ -21,7 +22,7 @@ import java.util.List;
 
 /**
  * 系统访问记录
- * 
+ *
  * @author wuhao
  */
 @RestController
@@ -37,7 +38,7 @@ public class SysLogininforController
     /**
      * 登录日志列表查询
      */
-//    @PreAuthorize("@ss.hasPermi('system:logininfor:list')")
+    @SaCheckPermission("system:logininfor:list")
     @GetMapping("/list")
     public ResultBean<Page<SysLogininfor>> list(SysLogininfor logininfor)
     {
@@ -84,7 +85,7 @@ public class SysLogininforController
     /**
      * 删除登录日志
      */
-//    @PreAuthorize("@ss.hasPermi('system:logininfor:remove')")
+    @SaCheckPermission("system:logininfor:remove")
     @Log(title = "登陆日志", businessType = BusinessType.DELETE)
     @DeleteMapping("/{infoIds}")
     public ResultBean<Object> remove(@PathVariable Long[] infoIds)
@@ -97,7 +98,7 @@ public class SysLogininforController
     /**
      * 清空登录日志
      */
-//    @PreAuthorize("@ss.hasPermi('system:logininfor:remove')")
+    @SaCheckPermission("system:logininfor:remove")
     @Log(title = "登陆日志", businessType = BusinessType.DELETE)
     @DeleteMapping("/clean")
     public ResultBean<Object> clean()
@@ -110,7 +111,7 @@ public class SysLogininforController
      * 导出登录日志
      */
     @Log(title = "登陆日志", businessType = BusinessType.EXPORT)
-//    @PreAuthorize("@ss.hasPermi('system:logininfor:export')")
+    @SaCheckPermission("system:logininfor:export")
     @PostMapping("/export")
     public void export(HttpServletResponse response, SysLogininfor logininfor) throws IOException
     {

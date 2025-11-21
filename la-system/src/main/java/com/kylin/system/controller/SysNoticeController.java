@@ -1,5 +1,6 @@
 package com.kylin.system.controller;
 
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.kylin.common.core.beans.ResultBean;
 import com.kylin.common.core.entity.Page;
 import com.kylin.common.core.exception.ServiceException;
@@ -18,7 +19,7 @@ import java.util.Arrays;
 
 /**
  * 公告 信息操作处理
- * 
+ *
  * @author wuhao
  */
 @RestController
@@ -31,7 +32,7 @@ public class SysNoticeController
     /**
      * 获取通知公告列表
      */
-//    @PreAuthorize("@ss.hasPermi('system:notice:list')")
+    @SaCheckPermission("system:notice:add")
     @GetMapping("/list")
     public ResultBean<Page<SysNotice>> list(SysNotice notice)
     {
@@ -49,7 +50,7 @@ public class SysNoticeController
     /**
      * 根据通知公告编号获取详细信息
      */
-//    @PreAuthorize("@ss.hasPermi('system:notice:query')")
+    @SaCheckPermission("system:notice:query")
     @GetMapping(value = "/{noticeId}")
     public ResultBean<SysNotice> getInfo(@PathVariable Long noticeId)
     {
@@ -61,7 +62,7 @@ public class SysNoticeController
     /**
      * 新增通知公告
      */
-//    @PreAuthorize("@ss.hasPermi('system:notice:add')")
+    @SaCheckPermission("system:notice:add")
     @Log(title = "通知公告", businessType = BusinessType.UPDATE)
     @PostMapping
     public ResultBean<Object> save(@RequestBody SysNotice notice)
@@ -75,7 +76,7 @@ public class SysNoticeController
     /**
      * 修改通知公告
      */
-//    @PreAuthorize("@ss.hasPermi('system:notice:edit')")
+    @SaCheckPermission("system:notice:edit")
     @Log(title = "通知公告", businessType = BusinessType.UPDATE)
     @PutMapping
     public ResultBean<Object> edit(@RequestBody SysNotice notice)
@@ -89,7 +90,7 @@ public class SysNoticeController
     /**
      * 删除通知公告
      */
-//    @PreAuthorize("@ss.hasPermi('system:notice:remove')")
+    @SaCheckPermission("system:notice:remove")
     @Log(title = "通知公告", businessType = BusinessType.DELETE)
     @DeleteMapping("/{noticeIds}")
     public ResultBean<Object> remove(@PathVariable Long[] noticeIds)

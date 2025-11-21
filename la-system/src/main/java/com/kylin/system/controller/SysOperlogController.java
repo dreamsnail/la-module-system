@@ -1,5 +1,6 @@
 package com.kylin.system.controller;
 
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.kylin.common.core.beans.ResultBean;
 import com.kylin.common.core.entity.Page;
 import com.kylin.common.core.util.DateTimeUtils;
@@ -22,7 +23,7 @@ import java.util.List;
 
 /**
  * 操作日志记录
- * 
+ *
  * @author wuhao
  */
 @RestController
@@ -38,7 +39,7 @@ public class SysOperlogController
     /**
      * 操作日志列表查询
      */
-//    @PreAuthorize("@ss.hasPermi('system:operlog:list')")
+    @SaCheckPermission("system:operlog:list")
     @GetMapping("/list")
     public ResultBean<Page<SysOperLog>> list(SysOperLog operLog)
     {
@@ -69,7 +70,7 @@ public class SysOperlogController
     /**
      * 删除操作日志
      */
-//    @PreAuthorize("@ss.hasPermi('system:operlog:remove')")
+    @SaCheckPermission("system:operlog:remove")
     @DeleteMapping("/{operIds}")
     public ResultBean<Object> remove(@PathVariable Long[] operIds)
     {
@@ -81,7 +82,7 @@ public class SysOperlogController
     /**
      * 清空日志
      */
-//    @PreAuthorize("@ss.hasPermi('system:operlog:remove')")
+    @SaCheckPermission("system:operlog:remove")
     @Log(title = "操作日志", businessType = BusinessType.CLEAN)
     @DeleteMapping("/clean")
     public ResultBean<Object> clean()
@@ -93,7 +94,7 @@ public class SysOperlogController
 
 
     @Log(title = "操作日志", businessType = BusinessType.EXPORT)
-//    @PreAuthorize("@ss.hasPermi('system:operlog:export')")
+    @SaCheckPermission("system:operlog:export")
     @PostMapping("/export")
     public void export(HttpServletResponse response, SysOperLog operLog) throws IOException
     {

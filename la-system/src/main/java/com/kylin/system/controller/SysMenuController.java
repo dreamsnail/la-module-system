@@ -1,5 +1,6 @@
 package com.kylin.system.controller;
 
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.kylin.common.core.beans.ResultBean;
 import com.kylin.common.core.constant.Constants;
 import com.kylin.common.core.entity.Page;
@@ -23,7 +24,7 @@ import java.util.stream.Collectors;
 
 /**
  * 菜单信息
- * 
+ *
  * @author wuhao
  */
 @RestController
@@ -36,7 +37,7 @@ public class SysMenuController
     /**
      * 获取菜单列表
      */
-//    @PreAuthorize("@ss.hasPermi('system:menu:list')")
+    @SaCheckPermission("system:menu:list")
     @GetMapping("/list")
     public ResultBean<Page<SysMenu>> list(SysMenu menu)
     {
@@ -73,7 +74,7 @@ public class SysMenuController
     /**
      * 根据菜单编号获取详细信息
      */
-//    @PreAuthorize("@ss.hasPermi('system:menu:query')")
+    @SaCheckPermission("system:menu:query")
     @GetMapping(value = "/{menuId}")
     public ResultBean<SysMenu> getInfo(@PathVariable Long menuId)
     {
@@ -84,7 +85,7 @@ public class SysMenuController
     /**
      * 新增菜单
      */
-//    @PreAuthorize("@ss.hasPermi('system:menu:add')")
+    @SaCheckPermission("system:menu:add")
     @Log(title = "菜单管理", businessType = BusinessType.INSERT)
     @PostMapping
     public ResultBean<Object> add(@RequestBody SysMenu menu)
@@ -105,7 +106,7 @@ public class SysMenuController
     /**
      * 修改菜单
      */
-//    @PreAuthorize("@ss.hasPermi('system:menu:edit')")
+    @SaCheckPermission("system:menu:edit")
     @Log(title = "菜单管理", businessType = BusinessType.UPDATE)
     @PutMapping
     public ResultBean<Object> edit(@RequestBody SysMenu menu)
@@ -129,7 +130,7 @@ public class SysMenuController
     /**
      * 删除菜单
      */
-//    @PreAuthorize("@ss.hasPermi('system:menu:remove')")
+    @SaCheckPermission("system:menu:remove")
     @Log(title = "菜单管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/{menuId}")
     public ResultBean<Object> remove(@PathVariable("menuId") Long menuId)
@@ -176,7 +177,7 @@ public class SysMenuController
 
     /**
      * 获取路由信息
-     * 
+     *
      * @return 路由信息
      */
     @GetMapping("getRouters")

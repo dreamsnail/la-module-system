@@ -1,5 +1,6 @@
 package com.kylin.system.controller;
 
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import cn.dev33.satoken.annotation.SaIgnore;
 import com.kylin.common.core.annotation.JSONSerialized;
 import com.kylin.common.core.beans.ResultBean;
@@ -21,7 +22,7 @@ import java.util.List;
 
 /**
  * 参数配置 信息操作处理
- * 
+ *
  * @author wuhao
  */
 @RestController
@@ -34,7 +35,7 @@ public class SysConfigController
     /**
      * 获取参数配置列表
      */
-//    @PreAuthorize("@ss.hasPermi('system:config:list')")
+    @SaCheckPermission("system:config:list")
     @GetMapping("/list")
     public ResultBean<Page<SysConfig>> list(SysConfig config)
     {
@@ -63,7 +64,7 @@ public class SysConfigController
     /**
      * 新增参数配置
      */
-//    @PreAuthorize("@ss.hasPermi('system:config:add')")
+    @SaCheckPermission("system:config:add")
 //    @Log(title = "参数管理", businessType = BusinessType.INSERT)
     @PostMapping
     public ResultBean<Serializable> add(@RequestBody SysConfig config)
@@ -77,7 +78,7 @@ public class SysConfigController
     /**
      * 修改参数配置
      */
-//    @PreAuthorize("@ss.hasPermi('system:config:edit')")
+    @SaCheckPermission("system:config:edit")
 //    @Log(title = "参数管理", businessType = BusinessType.UPDATE)
     @PutMapping
     public ResultBean<Serializable> edit(@RequestBody SysConfig config)
@@ -104,7 +105,7 @@ public class SysConfigController
     /**
      * 删除参数配置
      */
-//    @PreAuthorize("@ss.hasPermi('system:config:remove')")
+    @SaCheckPermission("system:config:remove")
     @Log(title = "参数管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/{configIds}")
     public ResultBean<Object> remove(@PathVariable Long[] configIds)
@@ -139,7 +140,7 @@ public class SysConfigController
     /**
      * 清空缓存
      */
-//    @PreAuthorize("@ss.hasPermi('system:config:remove')")
+    @SaCheckPermission("system:config:remove")
     @Log(title = "参数管理", businessType = BusinessType.CLEAN)
     @DeleteMapping("/clearCache")
     public ResultBean<Serializable> clearCache()

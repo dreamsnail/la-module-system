@@ -1,5 +1,6 @@
 package com.kylin.system.controller;
 
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
@@ -34,7 +35,7 @@ import java.util.stream.Collectors;
 
 /**
  * 用户信息
- * 
+ *
  * @author wuhao
  */
 
@@ -68,7 +69,7 @@ public class SysUserController
      * 获取用户列表
      */
     @ApiOperation(value = "获取用户列表")
-//    @PreAuthorize("@ss.hasPermi('system:user:list')")
+    @SaCheckPermission("system:user:list")
     @GetMapping("/list")
 //    @DataScope(userAlias = "t1", deptAlias = "t1")
     public ResultBean<Page<SysUser>> list(SysUser user)
@@ -94,7 +95,7 @@ public class SysUserController
     /**
      * 根据用户编号获取详细信息
      */
-//    @PreAuthorize("@ss.hasPermi('system:user:query')")
+    @SaCheckPermission("system:user:query")
     @GetMapping(value = { "/{userId}" })
     public ResultBean<SysUser> getInfo(@PathVariable(value = "userId", required = false) Long userId)
     {
@@ -118,7 +119,7 @@ public class SysUserController
     /**
      * 新增用户
      */
-//    @PreAuthorize("@ss.hasPermi('system:user:add')")
+    @SaCheckPermission("system:user:add")
     @Log(title = "用户管理", businessType = BusinessType.INSERT)
     @PostMapping
     public ResultBean<Object> add(@RequestBody SysUser user)
@@ -134,7 +135,7 @@ public class SysUserController
     /**
      * 修改用户
      */
-//    @PreAuthorize("@ss.hasPermi('system:user:edit')")
+    @SaCheckPermission("system:user:edit")
     @Log(title = "用户管理", businessType = BusinessType.UPDATE)
     @PutMapping
     public ResultBean<Object> edit(@RequestBody SysUser user)
@@ -149,7 +150,7 @@ public class SysUserController
     /**
      * 删除用户
      */
-//    @PreAuthorize("@ss.hasPermi('system:user:remove')")
+    @SaCheckPermission("@system:user:remove")
     @Log(title = "用户管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/{userIds}")
     public ResultBean<Object> remove(@PathVariable Long[] userIds)
@@ -162,7 +163,7 @@ public class SysUserController
     /**
      * 状态修改
      */
-//    @PreAuthorize("@ss.hasPermi('system:user:edit')")
+    @SaCheckPermission("system:user:edit")
     @Log(title = "用户管理", businessType = BusinessType.UPDATE)
     @PutMapping("/changeStatus")
     public ResultBean<Object> changeStatus(@RequestBody SysUser user)
@@ -197,7 +198,7 @@ public class SysUserController
     /**
      * 重置密码
      */
-//    @PreAuthorize("@ss.hasPermi('system:user:rest')")
+    @SaCheckPermission("system:user:rest")
     @Log(title = "用户管理", businessType = BusinessType.UPDATE)
     @PutMapping("/resetPwd")
     public ResultBean<Object> resetPwd(@RequestBody SysUser user)
@@ -229,7 +230,7 @@ public class SysUserController
     }
 
     @Log(title = "用户管理", businessType = BusinessType.EXPORT)
-//    @PreAuthorize("@ss.hasPermi('system:user:export')")
+    @SaCheckPermission("system:user:export")
     @PostMapping("/export")
     public void export(HttpServletResponse response, SysUser user) throws IOException
     {
@@ -248,7 +249,7 @@ public class SysUserController
     }
 
     @Log(title = "用户管理", businessType = BusinessType.IMPORT)
-//    @PreAuthorize("@ss.hasPermi('system:user:import')")
+    @SaCheckPermission("system:user:import")
     @PostMapping("/importData")
     public ResultBean<Object> importData(MultipartFile file, boolean updateSupport)
     {

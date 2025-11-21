@@ -1,5 +1,6 @@
 package com.kylin.system.controller;
 
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.kylin.common.core.beans.ResultBean;
 import com.kylin.common.core.entity.DataEntity;
 import com.kylin.common.core.entity.Page;
@@ -22,7 +23,7 @@ import java.util.Map;
 
 /**
  * 部门信息
- * 
+ *
  * @author wuhao
  */
 @RestController
@@ -36,7 +37,7 @@ public class SysDeptController
      * 获取部门列表
      */
 //    @DataScope
-//    @PreAuthorize("@ss.hasPermi('system:dept:list')")
+    @SaCheckPermission("system:dept:list")
     @GetMapping("/list")
     public ResultBean<Page<SysDept>> list(SysDept dept)
     {
@@ -65,7 +66,7 @@ public class SysDeptController
      * 查询部门列表（排除节点） 新增时用
      */
 //    @DataScope
-//    @PreAuthorize("@ss.hasPermi('system:dept:list')")
+    @SaCheckPermission("system:dept:list")
     @GetMapping("/list/exclude/{deptId}")
     public ResultBean<List<SysDept>> excludeChild(@PathVariable(value = "deptId", required = false) Long deptId)
     {
@@ -82,7 +83,7 @@ public class SysDeptController
     /**
      * 根据部门编号获取详细信息
      */
-//    @PreAuthorize("@ss.hasPermi('system:dept:query')")
+    @SaCheckPermission("system:dept:query")
     @GetMapping(value = "/{deptId}")
     public ResultBean<SysDept> getInfo(@PathVariable Long deptId)
     {
@@ -94,7 +95,7 @@ public class SysDeptController
     /**
      * 新增部门
      */
-//    @PreAuthorize("@ss.hasPermi('system:dept:add')")
+    @SaCheckPermission("system:dept:add")
     @Log(title = "部门管理", businessType = BusinessType.INSERT)
     @PostMapping
     public ResultBean<Object> add(@RequestBody SysDept dept)
@@ -108,7 +109,7 @@ public class SysDeptController
     /*
      * 修改部门
      */
-//    @PreAuthorize("@ss.hasPermi('system:dept:edit')")
+    @SaCheckPermission("system:dept:edit")
     @Log(title = "部门管理", businessType = BusinessType.UPDATE)
     @PutMapping
     public ResultBean<Object> edit(@RequestBody SysDept dept)
@@ -128,7 +129,7 @@ public class SysDeptController
     /**
      * 删除部门
      */
-//    @PreAuthorize("@ss.hasPermi('system:dept:remove')")
+    @SaCheckPermission("system:dept:remove")
     @Log(title = "部门管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/{deptId}")
     public ResultBean<Object> remove(@PathVariable Long deptId)

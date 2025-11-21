@@ -1,5 +1,6 @@
 package com.kylin.system.controller;
 
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.kylin.common.core.annotation.NoApiInterceptor;
 import com.kylin.common.core.beans.ResultBean;
 import com.kylin.common.core.entity.Page;
@@ -21,7 +22,7 @@ import java.util.List;
 
 /**
  * 角色信息
- * 
+ *
  * @author wuhao
  */
 @RestController
@@ -33,7 +34,7 @@ public class SysRoleController
     @Autowired
     private SysMenuService menuService;
 
-//    @PreAuthorize("@ss.hasPermi('system:role:list')")
+    @SaCheckPermission("system:role:list")
     @GetMapping("/list")
     public ResultBean<Page<SysRole>> list(SysRole role)
     {
@@ -68,7 +69,7 @@ public class SysRoleController
     /**
      * 根据角色编号获取详细信息
      */
-//    @PreAuthorize("@ss.hasPermi('system:role:query')")
+    @SaCheckPermission("system:role:query")
     @GetMapping(value = "/{roleId}")
     public ResultBean<SysRole> getInfo(@PathVariable Long roleId)
     {
@@ -87,7 +88,7 @@ public class SysRoleController
     /**
      * 新增角色
      */
-//    @PreAuthorize("@ss.hasPermi('system:role:add')")
+    @SaCheckPermission("system:role:add")
     @Log(title = "角色管理", businessType = BusinessType.INSERT)
     @PostMapping
     public ResultBean<Object> add(@RequestBody SysRole role)
@@ -105,7 +106,7 @@ public class SysRoleController
     /**
      * 修改保存角色
      */
-//    @PreAuthorize("@ss.hasPermi('system:role:edit')")
+    @SaCheckPermission("system:role:edit")
     @Log(title = "角色管理", businessType = BusinessType.UPDATE)
     @PutMapping
     public ResultBean<Object> edit(@RequestBody SysRole role)
@@ -124,7 +125,7 @@ public class SysRoleController
     /**
      * 修改保存数据权限
      */
-//    @PreAuthorize("@ss.hasPermi('system:role:edit')")
+    @SaCheckPermission("system:role:edit")
     @Log(title = "角色管理", businessType = BusinessType.UPDATE)
     @PutMapping("/dataScope")
     public ResultBean<Object> dataScope(@RequestBody SysRole role)
@@ -137,7 +138,7 @@ public class SysRoleController
     /**
      * 修改保存菜单权限
      */
-//    @PreAuthorize("@ss.hasPermi('system:role:edit')")
+    @SaCheckPermission("system:role:edit")
     @Log(title = "角色管理", businessType = BusinessType.UPDATE)
     @PutMapping("/menus")
     public ResultBean<Object> updateMenus(@RequestBody SysRole role)
@@ -149,7 +150,7 @@ public class SysRoleController
     /**
      * 删除角色
      */
-//    @PreAuthorize("@ss.hasPermi('system:role:remove')")
+    @SaCheckPermission("system:role:remove")
     @Log(title = "角色管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/{roleIds}")
     public ResultBean<Object> remove(@PathVariable Long[] roleIds)
@@ -162,7 +163,7 @@ public class SysRoleController
     /**
      * 状态修改
      */
-//    @PreAuthorize("@ss.hasPermi('system:role:edit')")
+    @SaCheckPermission("system:role:edit")
     @Log(title = "角色管理", businessType = BusinessType.UPDATE)
     @PutMapping("/changeStatus")
     public ResultBean<Object> changeStatus(@RequestBody SysRole role)
@@ -175,7 +176,7 @@ public class SysRoleController
     /**
      * 获取角色选择框列表
      */
-//    @PreAuthorize("@ss.hasPermi('system:role:query')")
+    @SaCheckPermission("system:role:query")
     @GetMapping("/optionselect")
     public ResultBean<List<SysRole>> optionselect()
     {
@@ -183,7 +184,7 @@ public class SysRoleController
     }
 
     @Log(title = "角色管理", businessType = BusinessType.EXPORT)
-//    @PreAuthorize("@ss.hasPermi('system:role:export')")
+    @SaCheckPermission("system:role:export")
     @PostMapping("/export")
     @NoApiInterceptor
     public void export(HttpServletResponse response, SysRole role) throws IOException

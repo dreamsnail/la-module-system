@@ -1,5 +1,6 @@
 package com.kylin.system.controller;
 
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.kylin.common.core.annotation.NoApiInterceptor;
 import com.kylin.common.core.beans.ResultBean;
 import com.kylin.common.core.entity.DataEntity;
@@ -23,7 +24,7 @@ import java.util.List;
 
 /**
  * 岗位信息操作处理
- * 
+ *
  * @author wuhao
  */
 @RestController
@@ -36,7 +37,7 @@ public class SysPostController
     /**
      * 获取岗位列表
      */
-//    @PreAuthorize("@ss.hasPermi('system:post:list')")
+    @SaCheckPermission("system:post:list")
     @GetMapping("/list")
     public ResultBean<Page<SysPost>> list(SysPost post)
     {
@@ -56,7 +57,7 @@ public class SysPostController
     /**
      * 根据岗位编号获取详细信息
      */
-//    @PreAuthorize("@ss.hasPermi('system:post:query')")
+    @SaCheckPermission("system:post:query")
     @GetMapping(value = "/{postId}")
     public ResultBean<SysPost> getItem(@PathVariable Long postId)
     {
@@ -71,7 +72,7 @@ public class SysPostController
     /**
      * 新增岗位
      */
-//    @PreAuthorize("@ss.hasPermi('system:post:add')")
+    @SaCheckPermission("system:post:add")
     @Log(title = "岗位管理", businessType = BusinessType.INSERT)
     @PostMapping
     public ResultBean<Object> add(@RequestBody SysPost post)
@@ -85,7 +86,7 @@ public class SysPostController
     /**
      * 修改岗位
      */
-//    @PreAuthorize("@ss.hasPermi('system:post:edit')")
+    @SaCheckPermission("system:post:edit")
     @Log(title = "岗位管理", businessType = BusinessType.UPDATE)
     @PutMapping
     public ResultBean<Object> edit(@Validated @RequestBody SysPost post)
@@ -97,7 +98,7 @@ public class SysPostController
     /**
      * 删除岗位
      */
-//    @PreAuthorize("@ss.hasPermi('system:post:remove')")
+    @SaCheckPermission("system:post:remove")
     @Log(title = "岗位管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/{postIds}")
     public ResultBean<Object> remove(@PathVariable Long[] postIds)
@@ -121,7 +122,7 @@ public class SysPostController
     }
 
     @Log(title = "岗位管理", businessType = BusinessType.EXPORT)
-//    @PreAuthorize("@ss.hasPermi('system:post:export')")
+    @SaCheckPermission("system:post:export")
     @PostMapping("/export")
     @NoApiInterceptor
     public void export(HttpServletResponse response, SysPost post) throws IOException

@@ -1,5 +1,6 @@
 package com.kylin.system.controller;
 
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.kylin.common.core.beans.ResultBean;
 import com.kylin.common.core.entity.DataEntity;
@@ -34,7 +35,7 @@ public class SysRegionController {
      * 查询区域编码列表
      */
     @GetMapping("/list")
-//    @PreAuthorize("@ss.hasPermi('system:region:list')")
+    @SaCheckPermission("system:region:list")
     public ResultBean<Page<SysRegion>> list(SysRegion sysRegion) {
         // 构建查询条件
         sysRegion.getQueryWrapper()
@@ -66,7 +67,7 @@ public class SysRegionController {
      * 查询区域编码树形列表
      */
     @GetMapping("/tree")
-//    @PreAuthorize("@ss.hasPermi('system:region:list')")
+    @SaCheckPermission("system:region:list")
     public ResultBean<List<SysRegion>> treeList(SysRegion sysRegion) {
         List<SysRegion> list = sysRegionService.list(sysRegion);
         list = sysRegionService.convertChildList(list, SysRegion.ROOT_CODE);
@@ -77,7 +78,7 @@ public class SysRegionController {
      * 根据父节点ID查询子节点
      */
     @GetMapping("/children/{parentId}")
-//    @PreAuthorize("@ss.hasPermi('system:region:list')")
+    @SaCheckPermission("system:region:list")
     public ResultBean<List<SysRegion>> getChildren(@PathVariable Long parentId) {
         List<SysRegion> children = sysRegionService.selectChildrenByParentId(parentId);
         return ResultBean.onSuccess(children);
@@ -87,7 +88,7 @@ public class SysRegionController {
      * 根据区域编码ID获取详细信息
      */
     @GetMapping("/{id}")
-//    @PreAuthorize("@ss.hasPermi('system:region:query')")
+    @SaCheckPermission("system:region:query")
     public ResultBean<SysRegion> getById(@PathVariable Serializable id) {
         Assert.isBlank("查询编号不能为空", id);
         return ResultBean.onSuccess(sysRegionService.getById(id));
@@ -97,7 +98,7 @@ public class SysRegionController {
      * 新增区域编码
      */
     @PostMapping
-//    @PreAuthorize("@ss.hasPermi('system:region:add')")
+    @SaCheckPermission("system:region:add")
     @Log(title = "区域编码管理", businessType = BusinessType.INSERT)
     public ResultBean<Object> add(@RequestBody @Valid SysRegion sysRegion) {
         Assert.isBlank("区域名称不能为空", sysRegion.getAreaName());
@@ -111,7 +112,7 @@ public class SysRegionController {
      * 修改区域编码
      */
     @PutMapping
-//    @PreAuthorize("@ss.hasPermi('system:region:edit')")
+    @SaCheckPermission("system:region:edit")
     @Log(title = "区域编码管理", businessType = BusinessType.UPDATE)
     public ResultBean<Object> update(@RequestBody @Valid SysRegion sysRegion) {
         Assert.isBlank("区域编码ID不能为空", sysRegion.getId());
@@ -131,7 +132,7 @@ public class SysRegionController {
      * 删除区域编码
      */
     @DeleteMapping("/{id}")
-//    @PreAuthorize("@ss.hasPermi('system:region:remove')")
+    @SaCheckPermission("system:region:remove")
     @Log(title = "区域编码管理", businessType = BusinessType.DELETE)
     public ResultBean<Object> delete(@PathVariable Long id) {
         Assert.isBlank("区域编码ID不能为空", id);
@@ -148,8 +149,8 @@ public class SysRegionController {
      * 校验区域编码是否唯一
      */
     @GetMapping("/checkAreaCodeUnique")
-//    @PreAuthorize("@ss.hasPermi('system:region:list')")
-    public ResultBean<Boolean> checkAreaCodeUnique(@RequestParam String areaCode, 
+    @SaCheckPermission("system:region:list")
+    public ResultBean<Boolean> checkAreaCodeUnique(@RequestParam String areaCode,
                                                    @RequestParam(required = false) Long id) {
         boolean isUnique = !sysRegionService.checkAreaCodeUnique(areaCode, id);
         return ResultBean.onSuccess(isUnique);
@@ -159,7 +160,7 @@ public class SysRegionController {
      * 获取区域编码选择器数据（下拉选择用）
      */
     @GetMapping("/selector")
-//    @PreAuthorize("@ss.hasPermi('system:region:list')")
+    @SaCheckPermission("system:region:list")
     public ResultBean<List<SysRegion>> selector(@RequestParam(required = false) Long parentId,
                                                   @RequestParam(required = false) String areaLevel) {
         SysRegion query = new SysRegion();

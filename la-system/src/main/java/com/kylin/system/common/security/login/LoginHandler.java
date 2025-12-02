@@ -49,4 +49,6 @@ public interface LoginHandler {
          return 0;
      }
 
+     default void resetRoleAndPermission() {
+     }
 }

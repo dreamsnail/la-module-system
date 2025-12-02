@@ -74,6 +74,11 @@
             <artifactId>la-common-redis</artifactId>
         </dependency>
 
+        <dependency>
+            <groupId>com.kylin</groupId>
+            <artifactId>la-common-datascope</artifactId>
+        </dependency>
+
         <!--验证码 -->
         <dependency>
             <groupId>com.github.penggle</groupId>

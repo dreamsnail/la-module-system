@@ -122,7 +122,7 @@ public class SysDictDataController
      */
     @SaIgnore
     @GetMapping(value = "/types")
-    @JSONSerialized(clazz = SysDictData.class, includes = {"dictLabel", "dictValue"})
+    @JSONSerialized(clazz = SysDictData.class, includes = {"dictLabel", "dictValue", "cssClass", "listClass","dictSort"})
     public ResultBean<Map<String,List<SysDictData>>> dictTypes(String dictTypes)
     {
         Map<String, List<SysDictData>> dictTypeMap = Arrays.stream(dictTypes.split(","))

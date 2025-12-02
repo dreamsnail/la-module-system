@@ -77,12 +77,17 @@ public class SysLoginController {
             throw new ServiceException("不支持该授权模式");
         }
         SaTokenInfo tokenInfo = loginHandler.handle(params,request);
+
         Map<String,Object> resMap = new HashMap<>();
         resMap.put("access_token",tokenInfo.getTokenValue());
         resMap.put("expires_time",tokenInfo.getTokenTimeout()+"");
         if(StringUtils.isNotBlank(showUser) && showUser.equals("true")) {
             resMap.put("user",StpUtil.getSession().get(Constants.SESSION_LOGIN_USER_NAME));
         }
+
+        // 重置角色和权限
+        stpInterface.reset(StpUtil.getLoginIdAsLong());
+
         return ResultBean.onSuccess(resMap);
     }
 

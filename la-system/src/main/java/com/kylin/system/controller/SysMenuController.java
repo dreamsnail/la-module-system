@@ -1,6 +1,9 @@
 package com.kylin.system.controller;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.conditions.query.LambdaQueryChainWrapper;
+import com.kylin.common.core.annotation.JSONSerialized;
 import com.kylin.common.core.beans.ResultBean;
 import com.kylin.common.core.constant.Constants;
 import com.kylin.common.core.entity.Page;
@@ -12,7 +15,9 @@ import com.kylin.common.core.validator.BeanValidator;
 import com.kylin.common.log.annotation.Log;
 import com.kylin.common.log.enums.BusinessType;
 import com.kylin.system.entity.SysMenu;
+import com.kylin.system.entity.SysRole;
 import com.kylin.system.service.SysMenuService;
+import com.kylin.system.service.SysRoleService;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -33,6 +38,10 @@ public class SysMenuController
 {
     @Autowired
     private SysMenuService menuService;
+    @Autowired
+    private SysRoleService roleService;
+    @Autowired
+    private SysRoleService sysRoleService;
 
     /**
      * 获取菜单列表
@@ -59,17 +68,17 @@ public class SysMenuController
      * @author wuhao
      * @version 1.0.0 - 2024/11/16
      */
-    @GetMapping("/pages")
-    public ResultBean<List<String>> allPages()
-    {
-        Long userId = null;//SecurityUtils.getUserId();
-        SysMenu menu = new SysMenu();
-        menu.setHideInMenu(false);
-        List<SysMenu> menuList = menuService.selectMenuList(menu, userId);
-        // 获取menuType = 1的路由名称
-        List<String> pages = menuList.stream().filter(menu1 -> com.kylin.system.common.utils.Constants.TYPE_MENU.equals(menu1.getMenuType())).map(SysMenu::getRouteName).collect(Collectors.toList());
-        return ResultBean.onSuccess(pages);
-    }
+//    @GetMapping("/pages")
+//    public ResultBean<List<String>> allPages()
+//    {
+//        Long userId = null;//SecurityUtils.getUserId();
+//        SysMenu menu = new SysMenu();
+//        menu.setHideInMenu(false);
+//        List<SysMenu> menuList = menuService.selectMenuList(menu, userId);
+//        // 获取menuType = 1的路由名称
+//        List<String> pages = menuList.stream().filter(menu1 -> com.kylin.system.common.utils.Constants.TYPE_MENU.equals(menu1.getMenuType())).map(SysMenu::getRouteName).collect(Collectors.toList());
+//        return ResultBean.onSuccess(pages);
+//    }
 
     /**
      * 根据菜单编号获取详细信息
@@ -98,7 +107,7 @@ public class SysMenuController
             throw new CheckException("新增菜单'" + menu.getMenuName() + "'失败，地址必须以http(s)://开头");
         }
         // 重名校验
-        menuService.checkMenuNameUnique(menu);
+//        menuService.checkMenuNameUnique(menu);
         menuService.save(menu);
         return ResultBean.onSuccess();
     }
@@ -189,9 +198,34 @@ public class SysMenuController
             return ResultBean.onSuccess(menuService.buildMenusForReact(menus));
         }
 
+        List<SysRole> userRoleListByUserId = sysRoleService.getUserRoleListByUserId(userId);
+        String home = "home";
+        try {
+            home = userRoleListByUserId.get(0).getHome();
+        }catch (Exception e) {
+
+        }
+
         Map<String, Object> data = new HashMap<>();
-        data.put("home", "home");
+        data.put("home", home);
         data.put("routes", menuService.buildMenus(menus));
         return ResultBean.onSuccess(data);
+    }
+
+
+    /**
+     * 获取所有页面
+     */
+    @GetMapping("/pages")
+    @JSONSerialized(includes = {"routeName", "menuName"}, clazz = SysMenu.class)
+    public ResultBean<List<SysMenu>> getPages()
+    {
+        SysMenu where = new SysMenu();
+        where.getQueryWrapper()
+                .eq("menu_type", com.kylin.system.common.utils.Constants.TYPE_MENU)
+                .eq("status", SysMenu.STATUS_NORMAL)
+                .eq("hide_in_menu", false);
+        List<SysMenu> menuList = menuService.list(where);
+        return ResultBean.onSuccess(menuList);
     }
 }

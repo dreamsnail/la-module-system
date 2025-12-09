@@ -92,12 +92,11 @@ public class StpInterfaceImpl implements StpInterface {
         return roleList;
     }
 
-
     /**
      * 登录后需要重置
      */
     public void reset(Object loginId) {
         SaManager.getSaTokenDao().deleteObject("token:loginId-find-role:" + loginId);
-        SaManager.getSaTokenDao().deleteObject("token:role-find-permission:" + loginId);
     }
+
 }

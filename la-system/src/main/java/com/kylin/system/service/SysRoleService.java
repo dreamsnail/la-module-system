@@ -1,11 +1,14 @@
 package com.kylin.system.service;
 
+import cn.dev33.satoken.SaManager;
+import cn.dev33.satoken.stp.StpInterface;
 import com.baomidou.mybatisplus.core.toolkit.ObjectUtils;
 import com.kylin.common.core.exception.CheckException;
 import com.kylin.common.core.exception.ServiceException;
 import com.kylin.common.core.service.impl.DataServiceImpl;
 import com.kylin.common.redis.service.RedisService;
 import com.kylin.system.common.enums.SystemRedisKeys;
+import com.kylin.system.common.security.StpInterfaceImpl;
 import com.kylin.system.entity.SysRole;
 import com.kylin.system.entity.SysRoleDept;
 import com.kylin.system.entity.SysRoleMenu;
@@ -147,6 +150,7 @@ public class SysRoleService extends DataServiceImpl<SysRoleMapper, SysRole>
         // 清除缓存信息
         this.clearCache();
 
+
         return dao1.updateById(role);
     }
 
@@ -187,6 +191,10 @@ public class SysRoleService extends DataServiceImpl<SysRoleMapper, SysRole>
 
         // 清除缓存信息
         this.clearCache();
+
+        // 清除缓存权限
+        SysRole sysRole = mapper.selectById(role.getId());
+        SaManager.getSaTokenDao().deleteObject("token:role-find-permission:" + sysRole.getRoleKey());
 
         return insertRoleMenu(role);
     }

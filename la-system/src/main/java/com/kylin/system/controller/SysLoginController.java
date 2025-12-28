@@ -109,7 +109,7 @@ public class SysLoginController {
         }
 
         SimplePropertyPreFilter filter = new SimplePropertyPreFilter();
-        filter.getIncludes().addAll(Arrays.asList("id", "nickName", "avatar", "phone", "email", "sex", "userType", "deptId","expand"));
+        filter.getIncludes().addAll(Arrays.asList("id", "nickName", "avatar", "phone", "email", "sex", "userType", "deptId","expand","userName"));
         JSONObject result = JSON.parseObject(JSON.toJSONString(user,filter));
         result.put("roles", roles);
         result.put("permissions", permissions);
@@ -119,7 +119,6 @@ public class SysLoginController {
         if(!Objects.isNull(dept)) {
             result.put("deptName", dept.getDeptName());
         }
-
         // 放入数据缓存
         LoginUser loingUser = LoginUser.builder()
                 .userId(user.getId())

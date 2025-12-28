@@ -18,7 +18,7 @@ import java.util.List;
 
 /**
  * 后台用户对象
- * 
+ *
  * @author wuhao
  */
 @Data
@@ -30,7 +30,7 @@ public class SysUser extends DataEntity<SysUser>
     /** 用户ID */
     @TableId(type=IdType.AUTO)
     private Long id;
-    
+
     /** 部门ID */
     @Excel(name = "部门编号", type = 10)
     private Long deptId;
@@ -81,7 +81,7 @@ public class SysUser extends DataEntity<SysUser>
 
     /** 开放平台unionid */
     private String unionid;
-    
+
     /** 身份证号 */
     private String idcard;
 
@@ -123,6 +123,9 @@ public class SysUser extends DataEntity<SysUser>
     /** 岗位组 */
     @TableField(exist = false)
     private Long[] postIds;
+
+    /** 绑定的加密狗ID */
+    private Long encryptionDogId;
 
     public SysUser(Long userId)
     {

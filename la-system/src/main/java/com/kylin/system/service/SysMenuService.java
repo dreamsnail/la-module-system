@@ -384,7 +384,7 @@ public class SysMenuService extends TreeServiceImpl<SysMenuMapper, SysMenu> {
      */
     private boolean hasChild(List<SysMenu> list, SysMenu t)
     {
-        return getChildList(list, t).isEmpty();
+        return !getChildList(list, t).isEmpty();
     }
 
 }

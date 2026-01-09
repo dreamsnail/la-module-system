@@ -124,9 +124,6 @@ public class SysUser extends DataEntity<SysUser>
     @TableField(exist = false)
     private Long[] postIds;
 
-    /** 绑定的加密狗ID */
-    private Long encryptionDogId;
-
     public SysUser(Long userId)
     {
         this.id = userId;

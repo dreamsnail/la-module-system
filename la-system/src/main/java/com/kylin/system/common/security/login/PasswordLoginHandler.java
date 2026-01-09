@@ -7,7 +7,9 @@ import com.kylin.common.core.beans.GlobalResultCode;
 import com.kylin.common.core.exception.LoginException;
 import com.kylin.common.core.security.SecurityUtils;
 import com.kylin.common.core.validator.Assert;
+import com.kylin.common.redis.service.RedisService;
 import com.kylin.system.entity.SysUser;
+import com.kylin.system.service.CaptchaService;
 import com.kylin.system.service.SysRoleService;
 import com.kylin.system.service.SysUserService;
 import lombok.extern.slf4j.Slf4j;
@@ -15,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import javax.servlet.http.HttpServletRequest;
+import java.util.concurrent.TimeUnit;
 
 /**
  * 用户名密码登录
@@ -29,18 +32,27 @@ public class PasswordLoginHandler implements LoginHandler {
     private SysUserService userService;
     @Autowired
     private SysRoleService roleService;
+    @Autowired
+    private CaptchaService captchaService;
 
     // 认证模式
     private static final String GRANT_TYPE = "password";
     // 参数名称
     private static final String PARAM_USERNAME = "username";
     private static final String PARAM_PASSWORD = "password";
+    private static final String UUID = "uuid";
+    private static final String CODE = "code";
 
     @Override
     public SaTokenInfo handle(JSONObject params, HttpServletRequest request) {
         String username = params.getString(PARAM_USERNAME);
         String password = params.getString(PARAM_PASSWORD);
         Assert.isBlank("用户名和密码不能为空", username, password);
+
+        String uuid = params.getString(UUID);
+        String code = params.getString(CODE);
+        Assert.isBlank("验证码错误", uuid, code);
+        captchaService.checkCaptcha(code, uuid);
 
         // 认证处理..... 成功返回用户,其他抛出异常
         SysUser user = userService.selectUserByUserName(username);
@@ -62,7 +74,7 @@ public class PasswordLoginHandler implements LoginHandler {
 
         return StpUtil.getTokenInfo();
     }
-    
+
     /**
      * 是否支持该授权模式处理
      * @param grantType 授权模式

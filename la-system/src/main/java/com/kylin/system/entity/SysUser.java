@@ -124,6 +124,9 @@ public class SysUser extends DataEntity<SysUser>
     @TableField(exist = false)
     private Long[] postIds;
 
+    /** 锁序列号 */
+    private String caNo;
+
     public SysUser(Long userId)
     {
         this.id = userId;

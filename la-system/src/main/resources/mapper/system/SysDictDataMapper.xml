@@ -28,7 +28,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 	<!--根据dictType获取数据字典值列表-->
 	<select id="selectDictDataByType" parameterType="com.kylin.system.entity.SysDictData" resultMap="SysDictDataResult">
 		<include refid="selectDictDataVo"/>
-		where status = '0' and dict_type = #{dictType} order by dict_sort asc
+		where status = '0' and dict_type = #{dictType} and delete_flag = '1' order by dict_sort asc
 	</select>
 
 </mapper>

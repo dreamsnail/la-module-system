@@ -37,7 +37,7 @@ public class SysDictData extends DataEntity<SysDictData>
     @Excel(name = "字典键值")
     @NotBlank(message = "字典键值不能为空")
     @Size(min = 0, max = 100, message = "字典键值长度不能超过100个字符")
-    private String dictValue;
+    private Integer dictValue;
 
     /** 字典类型 */
     @Excel(name = "字典类型", width = 20)
@@ -58,7 +58,7 @@ public class SysDictData extends DataEntity<SysDictData>
 
     /** 状态（0正常 1停用） */
     @Excel(name = "状态", dict = "sys_normal_disable")
-    private String status;
+    private Integer status;
 
     private String remarks;
 

@@ -45,7 +45,7 @@ public class SysDictDataController
         dictData.getQueryWrapper()
                 .eq(StringUtils.isNotBlank(dictData.getDictType()),"dict_type", dictData.getDictType())
                 .like(StringUtils.isNotBlank(dictData.getDictLabel()),"dict_label", dictData.getDictLabel())
-                .eq(StringUtils.isNotBlank(dictData.getStatus()),"status", dictData.getStatus())
+                .eq(dictData.getStatus() != null,"status", dictData.getStatus())
                 .orderByAsc("dict_sort");
 
         Page<SysDictData> page = new Page<>();

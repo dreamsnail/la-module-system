@@ -47,7 +47,7 @@ public class SysPostController
                         q->q.like("post_code", post.getSearchValue())
                         .or()
                         .like("post_name", post.getSearchValue()))
-                .eq(StringUtils.isNotBlank(post.getStatus()),"status", post.getStatus());
+                .eq(post.getStatus() != null,"status", post.getStatus());
 
         Page<SysPost> page = new Page<>();
         page = postService.listPage(page, post);
@@ -133,7 +133,7 @@ public class SysPostController
                         q->q.like("post_code", post.getSearchValue())
                                 .or()
                                 .like("post_name", post.getSearchValue()))
-                .eq(StringUtils.isNotBlank(post.getStatus()),"status", post.getStatus());
+                .eq(post.getStatus() != null,"status", post.getStatus());
         List<SysPost> list = postService.list(post);
         EasyExcelUtil.exportExcel(list, "岗位数据汇总", "岗位数据", SysPost.class, "岗位数据导出", response);
     }

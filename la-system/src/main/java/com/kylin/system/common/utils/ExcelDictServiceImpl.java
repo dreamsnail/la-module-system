@@ -22,9 +22,9 @@ public class ExcelDictServiceImpl implements ExcelDictService {
     private SysDictTypeService dictTypeService;
 
     @Override
-    public Map<String, Object> toNameMap(String dict) {
+    public Map<Integer, Object> toNameMap(String dict) {
         List<SysDictData> dictDataList = dictTypeService.selectDictDataByType(dict);
-        Map<String, Object> collect = dictDataList.stream().collect(Collectors.toMap(SysDictData::getDictValue, SysDictData::getDictLabel));
+        Map<Integer, Object> collect = dictDataList.stream().collect(Collectors.toMap(SysDictData::getDictValue, SysDictData::getDictLabel));
         return collect;
     }
 

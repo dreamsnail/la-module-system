@@ -43,7 +43,7 @@ public class SysRegionController {
                 .eq(StringUtils.isNotBlank(sysRegion.getAreaCode()), "area_code", sysRegion.getAreaCode())
                 .eq(StringUtils.isNotBlank(sysRegion.getAreaLevel()), "area_level", sysRegion.getAreaLevel())
                 .eq(sysRegion.getParentId() != null, "parent_id", sysRegion.getParentId())
-                .eq(StringUtils.isNotBlank(sysRegion.getStatus()), "status", sysRegion.getStatus())
+                .eq(sysRegion.getStatus() != null, "status", sysRegion.getStatus())
                 .orderByAsc("tree_sorts", "tree_sort");
 
         List<SysRegion> sysRegions = sysRegionService.list(sysRegion);
@@ -67,7 +67,6 @@ public class SysRegionController {
      * 查询区域编码树形列表
      */
     @GetMapping("/tree")
-    @SaCheckPermission("system:region:list")
     public ResultBean<List<SysRegion>> treeList(SysRegion sysRegion) {
         List<SysRegion> list = sysRegionService.list(sysRegion);
         list = sysRegionService.convertChildList(list, SysRegion.ROOT_CODE);
@@ -119,7 +118,7 @@ public class SysRegionController {
         Assert.isBlank("区域名称不能为空", sysRegion.getAreaName());
         Assert.isBlank("区域编码不能为空", sysRegion.getAreaCode());
 
-        if (StringUtils.equals(DataEntity.STATUS_DISABLE, sysRegion.getStatus())
+        if (DataEntity.STATUS_DISABLE.equals(sysRegion.getStatus())
                 && !sysRegionService.selectNormalChildrenById(sysRegion.getId()).isEmpty()) {
             throw new ServiceException("该区域编码包含未停用的子代理商！");
 
@@ -158,6 +157,7 @@ public class SysRegionController {
 
     /**
      * 获取区域编码选择器数据（下拉选择用）
+     *
      */
     @GetMapping("/selector")
     @SaCheckPermission("system:region:list")
@@ -166,7 +166,7 @@ public class SysRegionController {
         SysRegion query = new SysRegion();
         query.setParentId(parentId);
         query.setAreaLevel(areaLevel);
-        query.setStatus("0"); // 只查询正常状态的
+        query.setStatus(DataEntity.STATUS_NORMAL); // 只查询正常状态的
 
         List<SysRegion> list = sysRegionService.list(query);
         return ResultBean.onSuccess(list);

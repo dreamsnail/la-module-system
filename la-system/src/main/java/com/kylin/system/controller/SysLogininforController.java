@@ -45,7 +45,7 @@ public class SysLogininforController
         // 构造查询
         logininfor.getQueryWrapper()
                 .like(StringUtils.isNotBlank(logininfor.getUserName()), "user_name", logininfor.getUserName())
-                .eq(StringUtils.isNotBlank(logininfor.getStatus()), "status", logininfor.getStatus());
+                .eq(logininfor.getStatus() != null, "status", logininfor.getStatus());
 
         Page<SysLogininfor> page = new Page<>();
         page = logininforService.listPage(page, logininfor);
@@ -69,11 +69,11 @@ public class SysLogininforController
         // 日志状态
         if (Constants.LOGIN_SUCCESS.equals(status) || Constants.LOGOUT.equals(status))
         {
-            logininfor.setStatus("0");
+            logininfor.setStatus(0);
         }
         else if (Constants.LOGIN_FAIL.equals(status))
         {
-            logininfor.setStatus("1");
+            logininfor.setStatus(1);
         }
 
         logininfor.perInsert();
@@ -118,7 +118,7 @@ public class SysLogininforController
         // 构造查询
         logininfor.getQueryWrapper()
                 .like(StringUtils.isNotBlank(logininfor.getUserName()), "user_name", logininfor.getUserName())
-                .eq(StringUtils.isNotBlank(logininfor.getStatus()), "status", logininfor.getStatus());
+                .eq(logininfor.getStatus() != null, "status", logininfor.getStatus());
         List<SysLogininfor> list = logininforService.list(logininfor);
         EasyExcelUtil.exportExcel(list, "登陆日志汇总", "登陆日志", SysLogininfor.class, "登陆日志导出", response);
     }

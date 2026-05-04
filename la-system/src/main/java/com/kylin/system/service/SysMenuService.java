@@ -59,7 +59,7 @@ public class SysMenuService extends TreeServiceImpl<SysMenuMapper, SysMenu> {
             QueryWrapper<SysMenu> where = new QueryWrapper<>();
             where.like(StringUtils.isNotEmpty(menu.getMenuName()), "menu_name", menu.getMenuName())
                     .eq(ObjectUtils.isNotEmpty(menu.getHideInMenu()), "hide_in_menu", menu.getHideInMenu())
-                    .eq(StringUtils.isNotBlank(menu.getStatus()),"status", menu.getStatus())
+                    .eq(menu.getStatus() != null, "status", menu.getStatus())
                     .eq(StringUtils.isNotBlank(menu.getMenuType()), "menu_type", menu.getMenuType());
             menuList = mapper.selectList(where);
         }

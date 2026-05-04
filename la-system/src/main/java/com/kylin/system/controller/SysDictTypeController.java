@@ -39,7 +39,8 @@ public class SysDictTypeController
         dictType.getQueryWrapper()
                 .like(StringUtils.isNotBlank(dictType.getDictName()), "dict_name", dictType.getDictName())
                 .like(StringUtils.isNotBlank(dictType.getDictType()),"dict_type", dictType.getDictType())
-                .like(StringUtils.isNotBlank(dictType.getStatus()),"status", dictType.getStatus());
+                .eq(dictType.getStatus() != null,"status", dictType.getStatus())
+                .orderByAsc("dict_type");
 
         Page<SysDictType> page = new Page<>();
         page = dictTypeService.listPage(page, dictType);

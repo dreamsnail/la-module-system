@@ -45,7 +45,7 @@ public class SysDeptController
         // 构建搜索
         dept.getQueryWrapper()
                 .like(StringUtils.isNotBlank(dept.getDeptName()),"dept_name", dept.getDeptName())
-                .like(StringUtils.isNotBlank(dept.getStatus()), "status", dept.getStatus())
+                .like(dept.getStatus() != null, "status", dept.getStatus())
                 .eq(parentId != null, "parent_id", parentId)
                 .orderByAsc("tree_sorts").orderByDesc("create_time");
         List<SysDept> depts =  deptService.list(dept);
@@ -117,7 +117,7 @@ public class SysDeptController
         // 参数校验
         BeanValidator.validate(dept);
         // 停用部门的时候需要检测是否有未停用的子部门
-        if (StringUtils.equals(DataEntity.STATUS_DISABLE, dept.getStatus())
+        if (DataEntity.STATUS_DISABLE.equals(dept.getStatus())
                 && !deptService.selectNormalChildrenById(dept.getId()).isEmpty())
         {
             throw new CheckException("该部门包含未停用的子部门！");

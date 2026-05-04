@@ -90,7 +90,7 @@ public class SysUser extends DataEntity<SysUser>
 
     /** 帐号状态（0正常 1停用） */
     @Excel(name = "帐号状态", dict = "sys_normal_disable")
-    private String status;
+    private Integer status;
 
     /** 最后登录IP */
     @Excel(name = "最后登录IP")

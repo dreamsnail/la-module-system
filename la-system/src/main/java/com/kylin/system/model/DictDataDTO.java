@@ -16,7 +16,7 @@ public class DictDataDTO {
     private String dictLabel;
     
     /** 字典键值 */
-    private String dictValue;
+    private Integer dictValue;
     
     /** 样式属性（其他样式扩展） */
     private String cssClass;
@@ -37,7 +37,7 @@ public class DictDataDTO {
      * @param cssClass 样式属性
      * @param listClass 表格字典样式
      */
-    public DictDataDTO(String dictLabel, String dictValue, String cssClass, String listClass) {
+    public DictDataDTO(String dictLabel, Integer dictValue, String cssClass, String listClass) {
         this.dictLabel = dictLabel;
         this.dictValue = dictValue;
         this.cssClass = cssClass != null ? cssClass : "";

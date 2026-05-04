@@ -32,7 +32,7 @@ public interface SysMenuMapper extends TreeMapper<SysMenu>
      * @param userId 用户ID
      * @return 菜单列表
      */
-    public List<SysMenu> selectMenuListByUserId(@Param("menuType") String menuType,@Param("menuName") String menuName, @Param("hideInMenu") Boolean hideInMenu, @Param("status") String status, @Param("userId") Long userId);
+    public List<SysMenu> selectMenuListByUserId(@Param("menuType") String menuType,@Param("menuName") String menuName, @Param("hideInMenu") Boolean hideInMenu, @Param("status") Integer status, @Param("userId") Long userId);
 
     /**
      * 根据用户ID查询权限

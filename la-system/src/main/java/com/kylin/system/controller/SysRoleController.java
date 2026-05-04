@@ -42,7 +42,7 @@ public class SysRoleController
         role.getQueryWrapper()
                 .like(StringUtils.isNotBlank(role.getRoleName()), "role_name", role.getRoleName())
                 .eq(StringUtils.isNotBlank(role.getRoleKey()), "role_key", role.getRoleKey())
-                .eq(StringUtils.isNotBlank(role.getStatus()), "status", role.getStatus())
+                .eq(role.getStatus() != null, "status", role.getStatus())
                 .orderByAsc("role_sort");
 
         Page<SysRole> page = new Page<>();
@@ -193,7 +193,7 @@ public class SysRoleController
         role.getQueryWrapper()
                 .like(StringUtils.isNotBlank(role.getRoleName()), "role_name", role.getRoleName())
                 .eq(StringUtils.isNotBlank(role.getRoleKey()), "role_key", role.getRoleKey())
-                .eq(StringUtils.isNotBlank(role.getStatus()), "status", role.getStatus());
+                .eq(role.getStatus() != null, "status", role.getStatus());
         List<SysRole> list = roleService.list(role);
         EasyExcelUtil.exportExcel(list, "角色数据汇总", "角色数据", SysRole.class, "角色数据导出", response);
     }

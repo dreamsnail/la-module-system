@@ -79,7 +79,7 @@ public class SysUserController
                 .apply("t1.dept_id = t2.id and t1.delete_flag = 1 and t2.delete_flag = 1")
                 .like(StringUtils.isNotBlank(user.getUserName()), "t1.user_name", user.getUserName())
                 .like(StringUtils.isNotBlank(user.getPhone()),"t1.phone", user.getPhone())
-                .eq(StringUtils.isNotBlank(user.getStatus()), "t1.status", user.getStatus())
+                .eq(user.getStatus() != null, "t1.status", user.getStatus())
                 .like(StringUtils.isNotBlank(user.getNickName()), "t1.nick_name", user.getNickName())
                 //.ge(StringUtils.isNotEmpty(user.getBeginTime()),CREATE_TIME_FILED, DateTimeUtils.parseDate(user.getBeginTime()))
                 //.le(StringUtils.isNotEmpty(user.getEndTime()), CREATE_TIME_FILED, DateTimeUtils.parseDate(user.getEndTime()))
@@ -239,7 +239,7 @@ public class SysUserController
                 .apply("t1.dept_id = t2.id and t1.delete_flag = 1 and t2.delete_flag = 1")
                 .like(StringUtils.isNotBlank(user.getUserName()), "t1.user_name", user.getUserName())
                 .like(StringUtils.isNotBlank(user.getPhone()),"t1.phone", user.getPhone())
-                .eq(StringUtils.isNotBlank(user.getStatus()), "t1.status", user.getStatus())
+                .eq(user.getStatus() != null, "t1.status", user.getStatus())
                 .and(ObjectUtils.isNotEmpty(user.getDeptId()),
                         i-> i.eq("t1.dept_id", user.getDeptId())
                                 .or()

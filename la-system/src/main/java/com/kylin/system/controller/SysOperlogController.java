@@ -47,7 +47,7 @@ public class SysOperlogController
                 .like(StringUtils.isNotBlank(operLog.getTitle()),"title", operLog.getTitle())
                 .like(StringUtils.isNotBlank(operLog.getOperName()), "oper_name", operLog.getOperName())
                 .eq(ObjectUtils.isNotEmpty(operLog.getOperatorType()), "operator_type", operLog.getOperatorType())
-                .eq(StringUtils.isNotBlank(operLog.getStatus()), "status", operLog.getStatus());
+                .eq(operLog.getStatus() != null, "status", operLog.getStatus());
 
 
         Page<SysOperLog> page = new Page<>();
@@ -102,7 +102,7 @@ public class SysOperlogController
                 .like(StringUtils.isNotBlank(operLog.getTitle()),"title", operLog.getTitle())
                 .like(StringUtils.isNotBlank(operLog.getOperName()), "oper_name", operLog.getOperName())
                 .eq(ObjectUtils.isNotEmpty(operLog.getOperatorType()), "operator_type", operLog.getOperatorType())
-                .eq(StringUtils.isNotBlank(operLog.getStatus()), "status", operLog.getStatus());
+                .eq(operLog.getStatus() != null, "status", operLog.getStatus());
         List<SysOperLog> list = operLogService.list(operLog);
         EasyExcelUtil.exportExcel(list, "操作日志汇总", "操作日志", SysOperLog.class, "操作日志导出", response);
     }

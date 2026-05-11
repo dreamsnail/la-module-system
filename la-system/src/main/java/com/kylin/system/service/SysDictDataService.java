@@ -168,7 +168,7 @@ public class SysDictDataService extends DataServiceImpl<SysDictDataMapper, SysDi
 
         // 根据dict_type聚合并转换为DTO格式
         Map<String, List<DictDataDTO>> result = list.stream()
-                .filter(item -> "0".equals(item.getStatus())) // 过滤状态正常的数据
+                .filter(item -> item.getStatus() == 0) // 过滤状态正常的数据
                 .collect(Collectors.groupingBy(
                         SysDictData::getDictType,
                         Collectors.mapping(

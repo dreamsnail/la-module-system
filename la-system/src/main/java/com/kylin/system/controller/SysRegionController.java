@@ -24,6 +24,7 @@ import java.util.List;
  * @author wuhao
  * @date 2025-01-12
  */
+@SaCheckPermission("system:region")
 @RestController
 @RequestMapping("/region")
 public class SysRegionController {
@@ -35,7 +36,7 @@ public class SysRegionController {
      * 查询区域编码列表
      */
     @GetMapping("/list")
-    @SaCheckPermission("system:region:list")
+//    @SaCheckPermission("system:region:list")
     public ResultBean<Page<SysRegion>> list(SysRegion sysRegion) {
         // 构建查询条件
         sysRegion.getQueryWrapper()
@@ -77,7 +78,7 @@ public class SysRegionController {
      * 根据父节点ID查询子节点
      */
     @GetMapping("/children/{parentId}")
-    @SaCheckPermission("system:region:list")
+//    @SaCheckPermission("system:region:list")
     public ResultBean<List<SysRegion>> getChildren(@PathVariable Long parentId) {
         List<SysRegion> children = sysRegionService.selectChildrenByParentId(parentId);
         return ResultBean.onSuccess(children);
@@ -97,7 +98,7 @@ public class SysRegionController {
      * 新增区域编码
      */
     @PostMapping
-    @SaCheckPermission("system:region:add")
+//    @SaCheckPermission("system:region:add")
     @Log(title = "区域编码管理", businessType = BusinessType.INSERT)
     public ResultBean<Object> add(@RequestBody @Valid SysRegion sysRegion) {
         Assert.isBlank("区域名称不能为空", sysRegion.getAreaName());
@@ -111,7 +112,7 @@ public class SysRegionController {
      * 修改区域编码
      */
     @PutMapping
-    @SaCheckPermission("system:region:edit")
+//    @SaCheckPermission("system:region:edit")
     @Log(title = "区域编码管理", businessType = BusinessType.UPDATE)
     public ResultBean<Object> update(@RequestBody @Valid SysRegion sysRegion) {
         Assert.isBlank("区域编码ID不能为空", sysRegion.getId());
@@ -131,7 +132,7 @@ public class SysRegionController {
      * 删除区域编码
      */
     @DeleteMapping("/{id}")
-    @SaCheckPermission("system:region:remove")
+//    @SaCheckPermission("system:region:remove")
     @Log(title = "区域编码管理", businessType = BusinessType.DELETE)
     public ResultBean<Object> delete(@PathVariable Long id) {
         Assert.isBlank("区域编码ID不能为空", id);
@@ -148,7 +149,7 @@ public class SysRegionController {
      * 校验区域编码是否唯一
      */
     @GetMapping("/checkAreaCodeUnique")
-    @SaCheckPermission("system:region:list")
+//    @SaCheckPermission("system:region:list")
     public ResultBean<Boolean> checkAreaCodeUnique(@RequestParam String areaCode,
                                                    @RequestParam(required = false) Long id) {
         boolean isUnique = !sysRegionService.checkAreaCodeUnique(areaCode, id);
@@ -160,7 +161,7 @@ public class SysRegionController {
      *
      */
     @GetMapping("/selector")
-    @SaCheckPermission("system:region:list")
+//    @SaCheckPermission("system:region:list")
     public ResultBean<List<SysRegion>> selector(@RequestParam(required = false) Long parentId,
                                                   @RequestParam(required = false) String areaLevel) {
         SysRegion query = new SysRegion();

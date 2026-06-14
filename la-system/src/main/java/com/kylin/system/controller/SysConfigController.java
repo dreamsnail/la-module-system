@@ -35,7 +35,7 @@ public class SysConfigController
     /**
      * 获取参数配置列表
      */
-    @SaCheckPermission("system:config:list")
+    @SaCheckPermission("system:config")
     @GetMapping("/list")
     public ResultBean<Page<SysConfig>> list(SysConfig config)
     {
@@ -64,7 +64,7 @@ public class SysConfigController
     /**
      * 新增参数配置
      */
-    @SaCheckPermission("system:config:add")
+    @SaCheckPermission("system:config")
 //    @Log(title = "参数管理", businessType = BusinessType.INSERT)
     @PostMapping
     public ResultBean<Serializable> add(@RequestBody SysConfig config)
@@ -78,7 +78,7 @@ public class SysConfigController
     /**
      * 修改参数配置
      */
-    @SaCheckPermission("system:config:edit")
+    @SaCheckPermission("system:config")
 //    @Log(title = "参数管理", businessType = BusinessType.UPDATE)
     @PutMapping
     public ResultBean<Serializable> edit(@RequestBody SysConfig config)
@@ -105,7 +105,7 @@ public class SysConfigController
     /**
      * 删除参数配置
      */
-    @SaCheckPermission("system:config:remove")
+    @SaCheckPermission("system:config")
     @Log(title = "参数管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/{configIds}")
     public ResultBean<Object> remove(@PathVariable Long[] configIds)
@@ -140,7 +140,7 @@ public class SysConfigController
     /**
      * 清空缓存
      */
-    @SaCheckPermission("system:config:remove")
+    @SaCheckPermission("system:config")
     @Log(title = "参数管理", businessType = BusinessType.CLEAN)
     @DeleteMapping("/clearCache")
     public ResultBean<Serializable> clearCache()

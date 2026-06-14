@@ -150,7 +150,7 @@ public class SysUserController
     /**
      * 删除用户
      */
-    @SaCheckPermission("@system:user:remove")
+    @SaCheckPermission("system:user:remove")
     @Log(title = "用户管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/{userIds}")
     public ResultBean<Object> remove(@PathVariable Long[] userIds)

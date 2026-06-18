@@ -59,7 +59,7 @@ public class SysUser extends DataEntity<SysUser>
 
     /** 用户性别 */
     @Excel(name = "用户性别", dict = "sys_user_sex")
-    private String sex;
+    private Integer sex;
 
     /** 用户头像 */
     private String avatar;
@@ -90,7 +90,7 @@ public class SysUser extends DataEntity<SysUser>
 
     /** 帐号状态（0正常 1停用） */
     @Excel(name = "帐号状态", dict = "sys_normal_disable")
-    private Integer status;
+    private String status;
 
     /** 最后登录IP */
     @Excel(name = "最后登录IP")

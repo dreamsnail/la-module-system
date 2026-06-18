@@ -69,11 +69,11 @@ public class SysLogininforController
         // 日志状态
         if (Constants.LOGIN_SUCCESS.equals(status) || Constants.LOGOUT.equals(status))
         {
-            logininfor.setStatus(0);
+            logininfor.setStatus("0");
         }
         else if (Constants.LOGIN_FAIL.equals(status))
         {
-            logininfor.setStatus(1);
+            logininfor.setStatus("1");
         }
 
         logininfor.perInsert();

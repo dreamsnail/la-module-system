@@ -42,7 +42,7 @@ public class SysDictType extends DataEntity<SysDictType>
 
     /** 状态（0正常 1停用） */
     @Excel(name = "状态", dict = "sys_normal_disable")
-    private Integer status;
+    private String status;
 
     /** 备注 */
     private String remarks;

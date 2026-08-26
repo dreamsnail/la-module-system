@@ -24,7 +24,6 @@ import java.util.List;
  * @author wuhao
  * @date 2025-01-12
  */
-@SaCheckPermission("system:region")
 @RestController
 @RequestMapping("/region")
 public class SysRegionController {

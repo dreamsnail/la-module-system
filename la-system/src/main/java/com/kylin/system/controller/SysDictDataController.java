@@ -37,7 +37,6 @@ public class SysDictDataController
     @Autowired
     private SysDictTypeService dictTypeService;
 
-    @SaCheckPermission("system:dict:data:list")
     @GetMapping("/list")
     public ResultBean<Page<SysDictData>> list(SysDictData dictData)
     {

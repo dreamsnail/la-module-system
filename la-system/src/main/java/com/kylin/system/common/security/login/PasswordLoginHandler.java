@@ -6,6 +6,7 @@ import com.alibaba.fastjson2.JSONObject;
 import com.kylin.common.core.beans.GlobalResultCode;
 import com.kylin.common.core.exception.LoginException;
 import com.kylin.common.core.security.SecurityUtils;
+import com.kylin.common.core.security.domin.LoginUser;
 import com.kylin.common.core.validator.Assert;
 import com.kylin.common.redis.service.RedisService;
 import com.kylin.system.entity.SysUser;
@@ -70,7 +71,27 @@ public class PasswordLoginHandler implements LoginHandler {
             throw new LoginException(GlobalResultCode.UNAUTHORIZED.getCode(), "账号或密码错误");
         }
 
+        // 4.0：渐进式密码迁移——存量用户还是旧的不加盐 MD5 格式，登录校验通过后
+        // 立即用新的加盐算法重新加密存库，不需要强制存量用户改密码。
+        if (SecurityUtils.isLegacyHash(user.getPassword())) {
+            userService.resetUserPwd(user.getId(), SecurityUtils.encryptPassword(password));
+        }
+
         StpUtil.login(user.getId());
+
+        // 4.0：之前登录成功后从来没有把 LoginUser 写进 Sa-Token session，
+        // 导致 SecurityUtils.getLoginUser() 在别处（比如 LogAspect 记操作日志的 operName）
+        // 永远拿不到当前登录用户，取到的都是 null。这里补上。
+        SecurityUtils.setLoginUser(LoginUser.builder()
+                .userId(user.getId())
+                .username(user.getUserName())
+                .nickName(user.getNickName())
+                .avatar(user.getAvatar())
+                .phone(user.getPhone())
+                .openid(user.getOpenid())
+                .deptId(user.getDeptId())
+                .enable(true)
+                .build());
 
         return StpUtil.getTokenInfo();
     }

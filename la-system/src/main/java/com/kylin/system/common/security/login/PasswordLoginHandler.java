@@ -7,10 +7,13 @@ import com.kylin.common.core.beans.GlobalResultCode;
 import com.kylin.common.core.exception.LoginException;
 import com.kylin.common.core.security.SecurityUtils;
 import com.kylin.common.core.security.domain.LoginUser;
+import com.kylin.common.core.util.ServletUtils;
 import com.kylin.common.core.validator.Assert;
 import com.kylin.common.redis.service.RedisService;
+import com.kylin.system.common.utils.Constants;
 import com.kylin.system.entity.SysUser;
 import com.kylin.system.service.CaptchaService;
+import com.kylin.system.service.SysLogininforService;
 import com.kylin.system.service.SysRoleService;
 import com.kylin.system.service.SysUserService;
 import lombok.extern.slf4j.Slf4j;
@@ -38,6 +41,8 @@ public class PasswordLoginHandler implements LoginHandler {
     private SysRoleService roleService;
     @Autowired
     private CaptchaService captchaService;
+    @Autowired
+    private SysLogininforService logininforService;
 
     // 认证模式
     private static final String GRANT_TYPE = "password";
@@ -58,19 +63,25 @@ public class PasswordLoginHandler implements LoginHandler {
         Assert.isBlank("验证码错误", uuid, code);
         captchaService.checkCaptcha(code, uuid);
 
+        // 4.0：F11 —— 登录成功/失败自动写审计日志，取代之前"只有个从没人调用的手动端点"的状态
+        String ip = ServletUtils.getIpAddr(request);
+
         // 认证处理..... 成功返回用户,其他抛出异常
         SysUser user = userService.selectUserByUserName(username);
         if(user == null) {
+            logininforService.recordLogin(username, Constants.LOGIN_FAIL, ip, "账号或密码错误");
             throw new LoginException(GlobalResultCode.UNAUTHORIZED.getCode(), "账号或密码错误");
         }
         // 账号还未启用
         if(user.getStatus().equals(SysUser.STATUS_DISABLE)) {
+            logininforService.recordLogin(username, Constants.LOGIN_FAIL, ip, "账号还未启用或已禁用");
             throw new LoginException(GlobalResultCode.UNAUTHORIZED.getCode(), "账号还未启用或已禁用");
         }
 
         // 密码校验
         boolean checkPassword = SecurityUtils.matchesPassword(password, user.getPassword());
         if(!checkPassword) {
+            logininforService.recordLogin(username, Constants.LOGIN_FAIL, ip, "账号或密码错误");
             throw new LoginException(GlobalResultCode.UNAUTHORIZED.getCode(), "账号或密码错误");
         }
 
@@ -101,6 +112,7 @@ public class PasswordLoginHandler implements LoginHandler {
                 .enable(true)
                 .build());
 
+        logininforService.recordLogin(username, Constants.LOGIN_SUCCESS, ip, "登录成功");
         return StpUtil.getTokenInfo();
     }
 

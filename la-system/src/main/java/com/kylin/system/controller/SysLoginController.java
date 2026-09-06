@@ -10,6 +10,7 @@ import com.kylin.common.core.beans.ResultBean;
 import com.kylin.common.core.exception.ServiceException;
 import com.kylin.common.core.security.SecurityUtils;
 import com.kylin.common.core.security.domain.LoginUser;
+import com.kylin.common.core.util.ServletUtils;
 import com.kylin.common.core.validator.Assert;
 import com.kylin.common.redis.service.RedisService;
 import com.kylin.system.common.security.StpInterfaceImpl;
@@ -20,6 +21,7 @@ import com.kylin.system.entity.SysDept;
 import com.kylin.system.entity.SysUser;
 import com.kylin.system.service.CaptchaService;
 import com.kylin.system.service.SysDeptService;
+import com.kylin.system.service.SysLogininforService;
 import com.kylin.system.service.SysUserService;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -53,6 +55,9 @@ public class SysLoginController {
 
     @Autowired
     private StpInterfaceImpl stpInterface;
+
+    @Autowired
+    private SysLogininforService logininforService;
 
     /**
      * 获取验证码
@@ -172,7 +177,14 @@ public class SysLoginController {
      */
     @PostMapping("/auth/logout")
     public ResultBean<Object> logout() {
+        // 4.0：F11 —— 退出登录自动写审计日志。用户名要在 StpUtil.logout() 清掉
+        // session 之前取，否则 SecurityUtils.getLoginUser() 就拿不到了
+        LoginUser loginUser = SecurityUtils.getLoginUser();
+        String ip = ServletUtils.getIpAddr(request);
         StpUtil.logout();
+        if (loginUser != null) {
+            logininforService.recordLogin(loginUser.getUsername(), Constants.LOGOUT, ip, "退出成功");
+        }
         return ResultBean.onSuccess();
     }
 

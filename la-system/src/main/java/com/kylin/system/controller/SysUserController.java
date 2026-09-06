@@ -9,6 +9,7 @@ import com.kylin.common.core.beans.GlobalResultCode;
 import com.kylin.common.core.beans.ResultBean;
 import com.kylin.common.core.entity.Page;
 import com.kylin.common.core.exception.ServiceException;
+import com.kylin.common.core.security.SecurityUtils;
 import com.kylin.common.core.validator.Assert;
 import com.kylin.common.core.validator.BeanValidator;
 import com.kylin.common.datascope.DataScopeUtils;
@@ -56,9 +57,6 @@ public class SysUserController
 
     @Autowired
     private SysPostService postService;
-
-    @Autowired
-    private SysPermissionService permissionService;
 
     @Autowired
     private ExcelDictService excelDictService;
@@ -129,8 +127,9 @@ public class SysUserController
     {
         // 参数校验
         BeanValidator.validate(user);
-        // todo
-//        user.setPassword(SecurityUtils.encryptPassword(StringUtils.isNotBlank(user.getPassword())? user.getPassword(): "User@123"));
+        // 4.0：F9 附带发现的真实安全问题——这里之前完全没加密，前端如果传了明文密码会被原样存库；
+        // insertUser() 自己只在密码为空时才会补默认密码并加密，非空密码分支之前完全没人加密过。
+        user.setPassword(SecurityUtils.encryptPassword(StringUtils.isNotBlank(user.getPassword())? user.getPassword(): "User@123"));
         userService.insertUser(user);
         return ResultBean.onSuccess();
     }
@@ -177,59 +176,39 @@ public class SysUserController
     }
 
     /**
-     * 获取当前用户信息
-     */
-//    @GetMapping("/info/{username}")
-//    public ResultBean<UserInfo> info(@PathVariable("username") String username)
-//    {
-//        SysUser sysUser = userService.selectUserByUserName(username);
-//        if (ObjectUtils.isEmpty(sysUser))
-//        {
-//            throw new ServiceException("用户名或密码错误");
-//        }
-//        // 角色集合
-//        Set<String> roles = permissionService.getRolePermission(sysUser.getId());
-//        // 权限集合
-//        Set<String> permissions = permissionService.getMenuPermission(sysUser.getId());
-//        UserInfo sysUserVo = new UserInfo();
-//        sysUserVo.setSysUser(sysUser);
-//        sysUserVo.setRoles(roles);
-//        sysUserVo.setPermissions(permissions);
-//        return ResultBean.onSuccess(sysUserVo);
-//    }
-
-    /**
      * 重置密码
      */
-    @SaCheckPermission("system:user:rest")
+    @SaCheckPermission("system:user:reset")
     @Log(title = "用户管理", businessType = BusinessType.UPDATE)
     @PutMapping("/resetPwd")
     public ResultBean<Object> resetPwd(@RequestBody SysUser user)
     {
-//        userService.checkUserAllowed(user);
-//        user.setPassword(SecurityUtils.encryptPassword(user.getPassword()));
-//        userService.resetUserPwd(user.getId(), user.getPassword());
-//
-//        return ResultBean.onSuccess();
-        // todo
-        return null;
+        // 4.0：F9 —— 之前直接 return null，调用方会拿到一个"成功但没做任何事"的响应。
+        // 权限码原来写的是 system:user:rest，实测发现 sys_menu 里注册的"密码重置"
+        // 菜单权限码其实是 system:user:reset，拼写不一致导致这个端点谁都调不通（永远 403）。
+        userService.checkUserAllowed(user);
+        user.setPassword(SecurityUtils.encryptPassword(user.getPassword()));
+        userService.resetUserPwd(user.getId(), user.getPassword());
+
+        return ResultBean.onSuccess();
     }
 
+    @SaCheckPermission("system:user:reset")
     @Log(title = "用户管理", businessType = BusinessType.UPDATE)
     @PutMapping("/resetPassword")
     public ResultBean<Object> resetPwdNew(@RequestBody SysUser user)
     {
-//        userService.checkUserAllowed(user);
-//        String newPassword = PasswordGenerator.generatePassword(12);
-//        user.setPassword(SecurityUtils.encryptPassword(newPassword));
-//        userService.resetUserPwd(user.getId(), user.getPassword());
-//
-//        Map<String, String> res = new HashMap<>();
-//        res.put("password", newPassword);
-//        return ResultBean.onSuccess(res);
-        // todo
+        // 4.0：F9 —— 恢复随机密码重置逻辑（之前只调了个空的 onSuccess()，密码实际没变）。
+        // 实测发现这个端点之前完全没有权限注解，任何登录用户不管有没有"密码重置"权限都能调它，
+        // 把任意用户的密码改成随机值——补上和 resetPwd 一致的权限码。
+        userService.checkUserAllowed(user);
+        String newPassword = PasswordGenerator.generatePassword(12);
+        user.setPassword(SecurityUtils.encryptPassword(newPassword));
+        userService.resetUserPwd(user.getId(), user.getPassword());
 
-        return ResultBean.onSuccess();
+        Map<String, String> res = new HashMap<>();
+        res.put("password", newPassword);
+        return ResultBean.onSuccess(res);
     }
 
     @Log(title = "用户管理", businessType = BusinessType.EXPORT)
@@ -256,16 +235,15 @@ public class SysUserController
     @PostMapping("/importData")
     public ResultBean<Object> importData(MultipartFile file, boolean updateSupport)
     {
-//        String message = "";
-//        try {
-//            List<SysUser> list = EasyPoiUtil.importExcel(file, 1, 1,true, SysUser.class);
-//            message = userService.importUser(list, updateSupport, SecurityUtils.getUserId());
-//        } catch (Exception e) {
-//            return ResultBean.onFail("导入失败，请检查格式是否正确！");
-//        }
-//        return new ResultBean<>(GlobalResultCode.SUCCESS.getCode(), message);
-        // todo
-        return null;
+        // 4.0：F9 —— 之前直接 return null，前端拿到的是"导入成功"的假象，实际什么都没导入
+        String message = "";
+        try {
+            List<SysUser> list = EasyPoiUtil.importExcel(file, 1, 1,true, SysUser.class);
+            message = userService.importUser(list, updateSupport, SecurityUtils.getUserId());
+        } catch (Exception e) {
+            return ResultBean.onFail("导入失败，请检查格式是否正确！");
+        }
+        return new ResultBean<>(GlobalResultCode.SUCCESS.getCode(), message);
     }
 
     @PostMapping("/importTemplate")

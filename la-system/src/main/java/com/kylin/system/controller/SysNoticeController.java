@@ -32,7 +32,7 @@ public class SysNoticeController
     /**
      * 获取通知公告列表
      */
-    @SaCheckPermission("system:notice:add")
+    @SaCheckPermission("system:notice:list")
     @GetMapping("/list")
     public ResultBean<Page<SysNotice>> list(SysNotice notice)
     {

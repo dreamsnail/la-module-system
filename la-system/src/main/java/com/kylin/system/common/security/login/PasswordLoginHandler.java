@@ -61,10 +61,10 @@ public class PasswordLoginHandler implements LoginHandler {
         String uuid = params.getString(UUID);
         String code = params.getString(CODE);
         Assert.isBlank("验证码错误", uuid, code);
-        captchaService.checkCaptcha(code, uuid);
-
         // 4.0：F11 —— 登录成功/失败自动写审计日志，取代之前"只有个从没人调用的手动端点"的状态
         String ip = ServletUtils.getIpAddr(request);
+        // 4.0：Phase 3（R2）—— 验证码测试旁路一旦被触发就要审计，带上用户名/IP
+        captchaService.checkCaptcha(code, uuid, username, ip);
 
         // 认证处理..... 成功返回用户,其他抛出异常
         SysUser user = userService.selectUserByUserName(username);

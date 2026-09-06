@@ -11,6 +11,7 @@ import com.kylin.common.core.entity.Page;
 import com.kylin.common.core.exception.ServiceException;
 import com.kylin.common.core.validator.Assert;
 import com.kylin.common.core.validator.BeanValidator;
+import com.kylin.common.datascope.DataScopeUtils;
 import com.kylin.common.log.annotation.Log;
 import com.kylin.common.log.enums.BusinessType;
 import com.kylin.common.poi.excel.EasyExcelUtil;
@@ -71,7 +72,6 @@ public class SysUserController
     @ApiOperation(value = "获取用户列表")
     @SaCheckPermission("system:user:list")
     @GetMapping("/list")
-//    @DataScope(userAlias = "t1", deptAlias = "t1")
     public ResultBean<Page<SysUser>> list(SysUser user)
     {
         // 构造搜索
@@ -87,6 +87,9 @@ public class SysUserController
                         i-> i.eq("t1.dept_id", user.getDeptId())
                                 .or()
                                 .apply("t1.dept_id in (select d.id from sys_dept d where d.parent_ids like '%"+user.getDeptId()+",%')"));
+        // 4.0：数据权限改成显式调用（不再靠 @DataScope 注解 + 别名猜测），
+        // 这个列表本身是 t1=sys_user/t2=sys_dept 的隐式 join，字段都要带 t1. 前缀
+        DataScopeUtils.apply(user.getQueryWrapper(), "t1.dept_id", "t1.create_by");
         Page<SysUser> page = new Page<>();
         page = userService.listPage(page, user);
         return ResultBean.onSuccess(page);

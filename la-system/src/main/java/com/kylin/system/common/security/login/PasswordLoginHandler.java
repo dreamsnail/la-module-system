@@ -18,6 +18,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import jakarta.servlet.http.HttpServletRequest;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -80,8 +83,12 @@ public class PasswordLoginHandler implements LoginHandler {
         StpUtil.login(user.getId());
 
         // 4.0：之前登录成功后从来没有把 LoginUser 写进 Sa-Token session，
-        // 导致 SecurityUtils.getLoginUser() 在别处（比如 LogAspect 记操作日志的 operName）
-        // 永远拿不到当前登录用户，取到的都是 null。这里补上。
+        // 导致 SecurityUtils.getLoginUser() 在别处（比如 LogAspect 记操作日志的 operName、
+        // DataScopeUtils 判断当前用户角色）永远拿不到当前登录用户，取到的都是 null。这里补上。
+        // roles 直接复用 StpUtil.getRoleList()（内部就是走 StpInterfaceImpl，
+        // 已经正确处理了超级管理员短路和缓存），不用自己重新查一遍角色表。
+        List<String> roleKeys = StpUtil.getRoleList();
+        Set<String> roles = roleKeys == null ? new HashSet<>() : new HashSet<>(roleKeys);
         SecurityUtils.setLoginUser(LoginUser.builder()
                 .userId(user.getId())
                 .username(user.getUserName())
@@ -90,6 +97,7 @@ public class PasswordLoginHandler implements LoginHandler {
                 .phone(user.getPhone())
                 .openid(user.getOpenid())
                 .deptId(user.getDeptId())
+                .roles(roles)
                 .enable(true)
                 .build());
 

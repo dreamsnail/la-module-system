@@ -8,6 +8,7 @@ import com.kylin.common.core.exception.CheckException;
 import com.kylin.common.core.security.SecurityUtils;
 import com.kylin.common.core.validator.Assert;
 import com.kylin.common.core.validator.BeanValidator;
+import com.kylin.common.datascope.DataScopeUtils;
 import com.kylin.common.log.annotation.Log;
 import com.kylin.common.log.enums.BusinessType;
 import com.kylin.system.entity.SysDept;
@@ -36,7 +37,6 @@ public class SysDeptController
     /**
      * 获取部门列表
      */
-//    @DataScope
     @SaCheckPermission("system:dept:list")
     @GetMapping("/list")
     public ResultBean<Page<SysDept>> list(SysDept dept)
@@ -48,6 +48,8 @@ public class SysDeptController
                 .like(dept.getStatus() != null, "status", dept.getStatus())
                 .eq(parentId != null, "parent_id", parentId)
                 .orderByAsc("tree_sorts").orderByDesc("create_time");
+        // 4.0：数据权限改成显式调用（不再靠 @DataScope 注解 + 别名猜测），单表查询不需要别名
+        DataScopeUtils.apply(dept.getQueryWrapper(), "dept_id", "create_by");
         List<SysDept> depts =  deptService.list(dept);
 
         if(parentId == null) {
@@ -65,7 +67,6 @@ public class SysDeptController
     /**
      * 查询部门列表（排除节点） 新增时用
      */
-//    @DataScope
     @SaCheckPermission("system:dept:list")
     @GetMapping("/list/exclude/{deptId}")
     public ResultBean<List<SysDept>> excludeChild(@PathVariable(value = "deptId", required = false) Long deptId)
@@ -75,6 +76,8 @@ public class SysDeptController
                 .notLike("parent_ids", deptId+",")
                 .ne("id", deptId)
                 .eq("status", DataEntity.STATUS_NORMAL);
+        // 4.0：数据权限改成显式调用（不再靠 @DataScope 注解 + 别名猜测），单表查询不需要别名
+        DataScopeUtils.apply(where.getQueryWrapper(), "dept_id", "create_by");
         List<SysDept> depts = deptService.list(where);
         return ResultBean.onSuccess(depts);
 

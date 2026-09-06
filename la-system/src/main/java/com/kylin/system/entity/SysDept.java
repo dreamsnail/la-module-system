@@ -49,9 +49,6 @@ public class SysDept extends TreeEntity<SysDept>
     /** 是否系统内置：0否；1是 */
     private Integer isSystem;
 
-    /** 商家类型：1 系统；2其他扩展 */
-    private String deptType;
-
     @Override
     public String getLabel() {
         return this.deptName;

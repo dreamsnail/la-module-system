@@ -14,7 +14,7 @@ import com.kylin.common.core.validator.BeanValidator;
 import com.kylin.common.datascope.DataScopeUtils;
 import com.kylin.common.log.annotation.Log;
 import com.kylin.common.log.enums.BusinessType;
-import com.kylin.common.poi.excel.EasyExcelUtil;
+import com.kylin.common.poi.excel.EasyPoiUtil;
 import com.kylin.common.poi.excel.handler.ExcelDictService;
 import com.kylin.system.common.utils.PasswordGenerator;
 import com.kylin.system.entity.SysDept;
@@ -248,7 +248,7 @@ public class SysUserController
                                 .or()
                                 .apply("t1.dept_id in (select d.id from sys_dept d where d.parent_ids like '%"+user.getDeptId()+",%')"));
         List<SysUser> list = userService.list(user);
-        EasyExcelUtil.exportExcel(list, "用户数据汇总", "用户数据", SysUser.class, "用户数据导出", response);
+        EasyPoiUtil.exportExcel(list, "用户数据汇总", "用户数据", SysUser.class, "用户数据导出", response);
     }
 
     @Log(title = "用户管理", businessType = BusinessType.IMPORT)
@@ -258,7 +258,7 @@ public class SysUserController
     {
 //        String message = "";
 //        try {
-//            List<SysUser> list = EasyExcelUtil.importExcel(file, 1, 1,true, SysUser.class);
+//            List<SysUser> list = EasyPoiUtil.importExcel(file, 1, 1,true, SysUser.class);
 //            message = userService.importUser(list, updateSupport, SecurityUtils.getUserId());
 //        } catch (Exception e) {
 //            return ResultBean.onFail("导入失败，请检查格式是否正确！");
@@ -273,6 +273,6 @@ public class SysUserController
     {
         List<SysUser> list = new ArrayList<>();
         list.add(new SysUser());
-        EasyExcelUtil.exportExcel(list, "用户数据汇总", "用户数据", SysUser.class, "用户数据导入模板", response);
+        EasyPoiUtil.exportExcel(list, "用户数据汇总", "用户数据", SysUser.class, "用户数据导入模板", response);
     }
 }

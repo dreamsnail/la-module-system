@@ -8,7 +8,7 @@ import com.kylin.common.core.validator.Assert;
 import com.kylin.common.core.validator.BeanValidator;
 import com.kylin.common.log.annotation.Log;
 import com.kylin.common.log.enums.BusinessType;
-import com.kylin.common.poi.excel.EasyExcelUtil;
+import com.kylin.common.poi.excel.EasyPoiUtil;
 import com.kylin.system.entity.SysRole;
 import com.kylin.system.service.SysMenuService;
 import com.kylin.system.service.SysRoleService;
@@ -195,7 +195,7 @@ public class SysRoleController
                 .eq(StringUtils.isNotBlank(role.getRoleKey()), "role_key", role.getRoleKey())
                 .eq(role.getStatus() != null, "status", role.getStatus());
         List<SysRole> list = roleService.list(role);
-        EasyExcelUtil.exportExcel(list, "角色数据汇总", "角色数据", SysRole.class, "角色数据导出", response);
+        EasyPoiUtil.exportExcel(list, "角色数据汇总", "角色数据", SysRole.class, "角色数据导出", response);
     }
 
 }

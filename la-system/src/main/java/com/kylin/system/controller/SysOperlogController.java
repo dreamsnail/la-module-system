@@ -8,7 +8,7 @@ import com.kylin.common.core.validator.Assert;
 import com.kylin.common.core.validator.BeanValidator;
 import com.kylin.common.log.annotation.Log;
 import com.kylin.common.log.enums.BusinessType;
-import com.kylin.common.poi.excel.EasyExcelUtil;
+import com.kylin.common.poi.excel.EasyPoiUtil;
 import com.kylin.system.entity.SysOperLog;
 import com.kylin.system.service.SysOperLogService;
 import org.apache.commons.lang3.ObjectUtils;
@@ -104,7 +104,7 @@ public class SysOperlogController
                 .eq(ObjectUtils.isNotEmpty(operLog.getOperatorType()), "operator_type", operLog.getOperatorType())
                 .eq(operLog.getStatus() != null, "status", operLog.getStatus());
         List<SysOperLog> list = operLogService.list(operLog);
-        EasyExcelUtil.exportExcel(list, "操作日志汇总", "操作日志", SysOperLog.class, "操作日志导出", response);
+        EasyPoiUtil.exportExcel(list, "操作日志汇总", "操作日志", SysOperLog.class, "操作日志导出", response);
     }
 
 

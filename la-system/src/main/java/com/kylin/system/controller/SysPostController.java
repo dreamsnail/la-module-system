@@ -9,7 +9,7 @@ import com.kylin.common.core.validator.Assert;
 import com.kylin.common.core.validator.BeanValidator;
 import com.kylin.common.log.annotation.Log;
 import com.kylin.common.log.enums.BusinessType;
-import com.kylin.common.poi.excel.EasyExcelUtil;
+import com.kylin.common.poi.excel.EasyPoiUtil;
 import com.kylin.system.entity.SysPost;
 import com.kylin.system.service.SysPostService;
 import org.apache.commons.lang3.StringUtils;
@@ -135,7 +135,7 @@ public class SysPostController
                                 .like("post_name", post.getSearchValue()))
                 .eq(post.getStatus() != null,"status", post.getStatus());
         List<SysPost> list = postService.list(post);
-        EasyExcelUtil.exportExcel(list, "岗位数据汇总", "岗位数据", SysPost.class, "岗位数据导出", response);
+        EasyPoiUtil.exportExcel(list, "岗位数据汇总", "岗位数据", SysPost.class, "岗位数据导出", response);
     }
 
 

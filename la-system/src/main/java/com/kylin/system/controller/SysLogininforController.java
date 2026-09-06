@@ -7,7 +7,7 @@ import com.kylin.common.core.util.DateTimeUtils;
 import com.kylin.common.core.validator.Assert;
 import com.kylin.common.log.annotation.Log;
 import com.kylin.common.log.enums.BusinessType;
-import com.kylin.common.poi.excel.EasyExcelUtil;
+import com.kylin.common.poi.excel.EasyPoiUtil;
 import com.kylin.system.common.utils.Constants;
 import com.kylin.system.entity.SysLogininfor;
 import com.kylin.system.service.SysLogininforService;
@@ -120,7 +120,7 @@ public class SysLogininforController
                 .like(StringUtils.isNotBlank(logininfor.getUserName()), "user_name", logininfor.getUserName())
                 .eq(logininfor.getStatus() != null, "status", logininfor.getStatus());
         List<SysLogininfor> list = logininforService.list(logininfor);
-        EasyExcelUtil.exportExcel(list, "登陆日志汇总", "登陆日志", SysLogininfor.class, "登陆日志导出", response);
+        EasyPoiUtil.exportExcel(list, "登陆日志汇总", "登陆日志", SysLogininfor.class, "登陆日志导出", response);
     }
 
 }

@@ -9,7 +9,7 @@ import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.kylin.common.core.beans.ResultBean;
 import com.kylin.common.core.exception.ServiceException;
 import com.kylin.common.core.security.SecurityUtils;
-import com.kylin.common.core.security.domin.LoginUser;
+import com.kylin.common.core.security.domain.LoginUser;
 import com.kylin.common.core.validator.Assert;
 import com.kylin.common.redis.service.RedisService;
 import com.kylin.system.common.security.StpInterfaceImpl;

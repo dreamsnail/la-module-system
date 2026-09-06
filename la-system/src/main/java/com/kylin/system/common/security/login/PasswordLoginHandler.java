@@ -6,7 +6,7 @@ import com.alibaba.fastjson2.JSONObject;
 import com.kylin.common.core.beans.GlobalResultCode;
 import com.kylin.common.core.exception.LoginException;
 import com.kylin.common.core.security.SecurityUtils;
-import com.kylin.common.core.security.domin.LoginUser;
+import com.kylin.common.core.security.domain.LoginUser;
 import com.kylin.common.core.validator.Assert;
 import com.kylin.common.redis.service.RedisService;
 import com.kylin.system.entity.SysUser;

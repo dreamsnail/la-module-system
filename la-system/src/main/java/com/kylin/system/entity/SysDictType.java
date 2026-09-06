@@ -8,8 +8,8 @@ import com.kylin.common.core.entity.DataEntity;
 import com.kylin.common.core.validator.constraint.NotRepeat;
 import lombok.Data;
 
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.Size;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 /**
  * 字典类型表 sys_dict_type

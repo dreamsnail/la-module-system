@@ -6,7 +6,7 @@ import com.kylin.common.redis.service.RedisService;
 import com.kylin.system.common.enums.SystemRedisKeys;
 import com.kylin.system.entity.SysDictData;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;

@@ -9,11 +9,11 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.FastByteArrayOutputStream;
-import sun.misc.BASE64Encoder;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
+import java.util.Base64;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
@@ -68,10 +68,9 @@ public class CaptchaService
                 throw  new ServiceException("验证码生成失败");
             }
 
-            BASE64Encoder encoder = new BASE64Encoder();
             return ResultBean.onSuccess()
                     .put("uuid", uuid)
-                    .put("img", encoder.encode(os.toByteArray()));
+                    .put("img", Base64.getEncoder().encodeToString(os.toByteArray()));
 
         }catch (Exception e) {
             log.warn(e.getMessage());

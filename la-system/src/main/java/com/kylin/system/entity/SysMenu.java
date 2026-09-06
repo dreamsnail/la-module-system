@@ -10,8 +10,8 @@ import com.kylin.common.core.entity.TreeEntity;
 import lombok.Data;
 import org.apache.ibatis.type.BooleanTypeHandler;
 
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.Size;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import java.util.List;
 
 

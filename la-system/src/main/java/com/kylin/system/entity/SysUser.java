@@ -1,9 +1,7 @@
 package com.kylin.system.entity;
 
 import cn.afterturn.easypoi.excel.annotation.Excel;
-import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.kylin.common.core.entity.DataEntity;
 import com.kylin.common.core.validator.constraint.NotRepeat;
@@ -27,10 +25,6 @@ import java.util.List;
 @NotRepeat(field = "userName", message = "用户帐号已存在")
 public class SysUser extends DataEntity<SysUser>
 {
-    /** 用户ID */
-    @TableId(type=IdType.AUTO)
-    private Long id;
-
     /** 部门ID */
     @Excel(name = "部门编号", type = 10)
     private Long deptId;
@@ -129,12 +123,12 @@ public class SysUser extends DataEntity<SysUser>
 
     public SysUser(Long userId)
     {
-        this.id = userId;
+        this.setId(userId);
     }
 
     public boolean isAdmin()
     {
-        return isAdmin(this.id);
+        return isAdmin(this.getId());
     }
 
     public static boolean isAdmin(Long userId)

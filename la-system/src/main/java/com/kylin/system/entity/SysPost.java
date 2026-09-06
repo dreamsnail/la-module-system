@@ -1,9 +1,7 @@
 package com.kylin.system.entity;
 
 import cn.afterturn.easypoi.excel.annotation.Excel;
-import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.kylin.common.core.entity.DataEntity;
 import com.kylin.common.core.validator.constraint.NotRepeat;
@@ -23,9 +21,6 @@ import jakarta.validation.constraints.Size;
 @NotRepeat(field = "postCode", message = "岗位编码已存在")
 public class SysPost extends DataEntity<SysPost>
 {
-
-    @TableId(type= IdType.AUTO)
-    private Long id;
 
     /** 岗位编码 */
     @Excel(name = "岗位编码")

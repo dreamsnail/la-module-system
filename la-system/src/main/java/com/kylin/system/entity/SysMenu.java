@@ -1,9 +1,7 @@
 package com.kylin.system.entity;
 
 import com.alibaba.fastjson2.annotation.JSONField;
-import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.extension.handlers.FastjsonTypeHandler;
 import com.kylin.common.core.entity.TreeEntity;
@@ -24,9 +22,6 @@ import java.util.List;
 @TableName(value = "sys_menu",autoResultMap = true)
 public class SysMenu extends TreeEntity<SysMenu>
 {
-    @TableId(type= IdType.AUTO)
-    private Long id;
-
     /** 菜单名称 */
     @NotBlank(message = "菜单名称不能为空")
     @Size(min = 0, max = 50, message = "菜单名称长度不能超过50个字符")

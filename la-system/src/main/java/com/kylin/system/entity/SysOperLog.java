@@ -2,9 +2,7 @@ package com.kylin.system.entity;
 
 import cn.afterturn.easypoi.excel.annotation.Excel;
 import com.alibaba.fastjson2.annotation.JSONField;
-import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.kylin.common.core.entity.DataEntity;
 import lombok.Data;
 
@@ -19,10 +17,6 @@ import java.util.Date;
 @Data
 public class SysOperLog extends DataEntity<SysOperLog>
 {
-    /** 日志主键 */
-    @TableId(type= IdType.AUTO)
-    private Long id;
-
     /** 操作模块 */
     @Excel(name = "操作模块")
     private String title;

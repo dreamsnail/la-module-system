@@ -1,8 +1,6 @@
 package com.kylin.system.entity;
 
 import cn.afterturn.easypoi.excel.annotation.Excel;
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.kylin.common.core.entity.DataEntity;
 import lombok.Data;
@@ -20,9 +18,6 @@ import jakarta.validation.constraints.Size;
 @TableName("sys_dict_data")
 public class SysDictData extends DataEntity<SysDictData>
 {
-    @TableId(type = IdType.AUTO)
-    private Long id;
-
     /** 字典排序 */
     @Excel(name = "字典排序", type = 10)
     private Long dictSort;

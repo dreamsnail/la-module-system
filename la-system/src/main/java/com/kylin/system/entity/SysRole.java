@@ -24,9 +24,6 @@ import jakarta.validation.constraints.Size;
 public class SysRole extends DataEntity<SysRole>
 {
 
-    @TableId(type= IdType.AUTO)
-    private Long id;
-
     /** 角色名称 */
     @NotBlank(message = "角色名称不能为空")
     @Size(min = 0, max = 30, message = "角色名称长度不能超过30个字符")
@@ -71,12 +68,12 @@ public class SysRole extends DataEntity<SysRole>
     private String remarks;
 
     public SysRole(Long id) {
-        this.id = id;
+        this.setId(id);
     }
 
     public boolean isAdmin()
     {
-        return isAdmin(this.id);
+        return isAdmin(this.getId());
     }
 
     public static boolean isAdmin(Long roleId)

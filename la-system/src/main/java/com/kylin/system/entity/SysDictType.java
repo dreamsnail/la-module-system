@@ -1,8 +1,6 @@
 package com.kylin.system.entity;
 
 import cn.afterturn.easypoi.excel.annotation.Excel;
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.kylin.common.core.entity.DataEntity;
 import com.kylin.common.core.validator.constraint.NotRepeat;
@@ -22,9 +20,6 @@ import jakarta.validation.constraints.Size;
 @NotRepeat(field = "dictType" , message = "字典类型已存在")
 public class SysDictType extends DataEntity<SysDictType>
 {
-
-    @TableId(type = IdType.AUTO)
-    private Long id;
 
     /** 字典名称 */
     @Excel(name = "字典名称")

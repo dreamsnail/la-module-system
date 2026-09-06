@@ -1,7 +1,5 @@
 package com.kylin.system.entity;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.kylin.common.core.entity.TreeEntity;
 import com.kylin.common.core.validator.constraint.NotRepeat;
@@ -23,9 +21,6 @@ import jakarta.validation.constraints.Size;
 @NotRepeat(field = "deptName", message = "部门名称已存在")
 public class SysDept extends TreeEntity<SysDept>
 {
-    @TableId(type= IdType.AUTO)
-    private Long id;
-
     /** 部门ID 方便数据权限查询 */
     private Long deptId;
 

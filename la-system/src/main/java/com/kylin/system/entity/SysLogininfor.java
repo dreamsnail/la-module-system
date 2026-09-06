@@ -1,8 +1,6 @@
 package com.kylin.system.entity;
 
 import cn.afterturn.easypoi.excel.annotation.Excel;
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.kylin.common.core.entity.DataEntity;
@@ -19,9 +17,6 @@ import java.util.Date;
 @TableName("sys_logininfor")
 public class SysLogininfor extends DataEntity<SysLogininfor>
 {
-    @TableId(type= IdType.AUTO)
-    private Long id;
-
     /** 用户账号 */
     @Excel(name = "用户账号")
     private String userName;

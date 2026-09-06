@@ -51,7 +51,7 @@ public class LogSearchService {
                 + "   queryDuration: { start: $start, end: $end, step: SECOND },"
                 + "   paging: { pageNum: $pageNum, pageSize: $pageSize },"
                 + "   queryOrder: DES"
-                + " }) { logs { serviceName timestamp content } } }";
+                + " }) { logs { serviceName timestamp content traceId endpointName } } }";
 
         Map<String, Object> variables = new HashMap<>();
         variables.put("keyword", keyword);
@@ -79,7 +79,7 @@ public class LogSearchService {
                 + "   queryDuration: { start: $start, end: $end, step: SECOND },"
                 + "   paging: { pageNum: 1, pageSize: 200 },"
                 + "   queryOrder: ASC"
-                + " }) { logs { serviceName timestamp content } } }";
+                + " }) { logs { serviceName timestamp content traceId endpointName } } }";
 
         Map<String, Object> variables = new HashMap<>();
         variables.put("traceId", traceId);

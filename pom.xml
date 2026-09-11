@@ -23,4 +23,14 @@
         <module>la-system</module>
     </modules>
 
+    <build>
+        <plugins>
+            <!-- 同时发布 sources jar，下游用 smart-doc 生成接口文档时要读本模块的 Controller 源码 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-source-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+
 </project>

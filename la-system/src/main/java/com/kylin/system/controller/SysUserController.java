@@ -23,8 +23,6 @@ import com.kylin.system.entity.SysPost;
 import com.kylin.system.entity.SysRole;
 import com.kylin.system.entity.SysUser;
 import com.kylin.system.service.*;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -41,7 +39,6 @@ import java.util.stream.Collectors;
  * @author wuhao
  */
 
-@Api(tags = "api接口测试")
 @RestController
 @RequestMapping("/user")
 public class SysUserController
@@ -67,7 +64,6 @@ public class SysUserController
     /**
      * 获取用户列表
      */
-    @ApiOperation(value = "获取用户列表")
     @SaCheckPermission("system:user:list")
     @GetMapping("/list")
     public ResultBean<Page<SysUser>> list(SysUser user)

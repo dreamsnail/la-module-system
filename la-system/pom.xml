@@ -116,4 +116,14 @@
 <!--        </plugins>-->
 <!--    </build>-->
 
+    <build>
+        <plugins>
+            <!-- 接口文档：版本和默认配置在 la-parent 的 pluginManagement 里，配置文件是本模块根目录的 smart-doc.json -->
+            <plugin>
+                <groupId>com.ly.smart-doc</groupId>
+                <artifactId>smart-doc-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+
 </project>

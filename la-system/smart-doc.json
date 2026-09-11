@@ -1,0 +1,42 @@
+{
+  "projectName": "la-system 后台管理接口",
+  "serverUrl": "http://127.0.0.1:8080",
+  "outPath": "target/smart-doc",
+  "packageFilters": "com.kylin.system.controller.*",
+  "allInOne": true,
+  "coverOld": true,
+  "createDebugPage": true,
+  "isStrict": false,
+  "showAuthor": false,
+  "inlineEnum": true,
+  "requestHeaders": [
+    {
+      "name": "token",
+      "type": "string",
+      "desc": "登录令牌，格式为 Bearer {access_token}，access_token 由 /auth/login 返回",
+      "value": "Bearer ",
+      "required": true,
+      "excludePathPatterns": "/auth/login,/code,/dict/data/types,/dict/data/all,/config/configKey/**"
+    }
+  ],
+  "requestParams": [
+    {
+      "name": "current",
+      "type": "int",
+      "desc": "当前页码，从 1 开始",
+      "value": "1",
+      "required": false,
+      "paramIn": "query",
+      "pathPatterns": "/config/list,/dept/list,/dict/data/list,/dict/type/list,/logininfor/list,/menu/list,/notice/list,/operlog/list,/post/list,/region/list,/role/list,/user/list"
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "desc": "每页条数",
+      "value": "10",
+      "required": false,
+      "paramIn": "query",
+      "pathPatterns": "/config/list,/dept/list,/dict/data/list,/dict/type/list,/logininfor/list,/menu/list,/notice/list,/operlog/list,/post/list,/region/list,/role/list,/user/list"
+    }
+  ]
+}

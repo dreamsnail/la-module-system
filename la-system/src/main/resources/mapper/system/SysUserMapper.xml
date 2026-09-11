@@ -56,14 +56,16 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 <!--		    left join sys_role r on r.role_id = ur.role_id-->
 <!--    </sql>-->
 
-	<!-- 重写selectPage 分页查询方法 -->
-	<select id="selectPage" resultMap="SysUserResult">
-		select t1.*, t2.dept_name from sys_user t1,  sys_dept t2
-		${ew.customSqlSegment}
-	</select>
-
-
-	<!-- 重写selectPage 分页查询方法 -->
+    <!--
+        注意：不要在这里覆盖 selectPage / selectList。
+        MyBatis-Plus 3.5.4 起 BaseMapper.selectPage 变成了 default 方法（内部直接调 selectList），
+        不再是可被 XML 覆盖的 MappedStatement——4.0 升级到 3.5.7 后，原来这里的
+        id="selectPage" 的覆盖已经静默失效，查询退化成 MP 自动生成的单表查询
+        （没有连接、没有表别名），而调用方还在拼 t1./t2. 前缀，导致列表接口直接 500。
+        另外自定义 XML 语句里 MP 不会自动追加逻辑删除条件，恢复覆盖会让软删除的数据重新出现。
+        需要联表取展示字段时，在 Service 层查完再批量填充（参考 ArticleService.listPage）。
+    -->
+<!-- 重写selectPage 分页查询方法 -->
 <!--	<select id="selectList" resultMap="SysUserResult">-->
 <!--		select t12.*, t2.dept_name from sys_user t12,  sys_dept t2-->
 <!--		${ew.customSqlSegment}-->

@@ -44,7 +44,7 @@ import java.util.stream.Collectors;
 public class SysUserController
 {
     /** 创建时间数据库字段 */
-    private static final String CREATE_TIME_FILED = "t1.create_time";
+    private static final String CREATE_TIME_FILED = "create_time";
 
     @Autowired
     private SysUserService userService;
@@ -70,20 +70,19 @@ public class SysUserController
     {
         // 构造搜索
         user.getQueryWrapper()
-                .apply("t1.dept_id = t2.id and t1.delete_flag = 1 and t2.delete_flag = 1")
-                .like(StringUtils.isNotBlank(user.getUserName()), "t1.user_name", user.getUserName())
-                .like(StringUtils.isNotBlank(user.getPhone()),"t1.phone", user.getPhone())
-                .eq(user.getStatus() != null, "t1.status", user.getStatus())
-                .like(StringUtils.isNotBlank(user.getNickName()), "t1.nick_name", user.getNickName())
+                .like(StringUtils.isNotBlank(user.getUserName()), "user_name", user.getUserName())
+                .like(StringUtils.isNotBlank(user.getPhone()),"phone", user.getPhone())
+                .eq(user.getStatus() != null, "status", user.getStatus())
+                .like(StringUtils.isNotBlank(user.getNickName()), "nick_name", user.getNickName())
                 //.ge(StringUtils.isNotEmpty(user.getBeginTime()),CREATE_TIME_FILED, DateTimeUtils.parseDate(user.getBeginTime()))
                 //.le(StringUtils.isNotEmpty(user.getEndTime()), CREATE_TIME_FILED, DateTimeUtils.parseDate(user.getEndTime()))
                 .and(ObjectUtils.isNotEmpty(user.getDeptId()),
-                        i-> i.eq("t1.dept_id", user.getDeptId())
+                        i-> i.eq("dept_id", user.getDeptId())
                                 .or()
-                                .apply("t1.dept_id in (select d.id from sys_dept d where d.parent_ids like '%"+user.getDeptId()+",%')"));
-        // 4.0：数据权限改成显式调用（不再靠 @DataScope 注解 + 别名猜测），
-        // 这个列表本身是 t1=sys_user/t2=sys_dept 的隐式 join，字段都要带 t1. 前缀
-        DataScopeUtils.apply(user.getQueryWrapper(), "t1.dept_id", "t1.create_by");
+                                .apply("dept_id in (select d.id from sys_dept d where d.parent_ids like '%"+user.getDeptId()+",%')"));
+        // 4.0：数据权限改成显式调用（不再靠 @DataScope 注解 + 别名猜测）。
+        // 这里是单表查询，列名不带表别名前缀
+        DataScopeUtils.apply(user.getQueryWrapper(), "dept_id", "create_by");
         Page<SysUser> page = new Page<>();
         page = userService.listPage(page, user);
         return ResultBean.onSuccess(page);
@@ -214,14 +213,13 @@ public class SysUserController
     {
         // 构造搜索
         user.getQueryWrapper()
-                .apply("t1.dept_id = t2.id and t1.delete_flag = 1 and t2.delete_flag = 1")
-                .like(StringUtils.isNotBlank(user.getUserName()), "t1.user_name", user.getUserName())
-                .like(StringUtils.isNotBlank(user.getPhone()),"t1.phone", user.getPhone())
-                .eq(user.getStatus() != null, "t1.status", user.getStatus())
+                .like(StringUtils.isNotBlank(user.getUserName()), "user_name", user.getUserName())
+                .like(StringUtils.isNotBlank(user.getPhone()),"phone", user.getPhone())
+                .eq(user.getStatus() != null, "status", user.getStatus())
                 .and(ObjectUtils.isNotEmpty(user.getDeptId()),
-                        i-> i.eq("t1.dept_id", user.getDeptId())
+                        i-> i.eq("dept_id", user.getDeptId())
                                 .or()
-                                .apply("t1.dept_id in (select d.id from sys_dept d where d.parent_ids like '%"+user.getDeptId()+",%')"));
+                                .apply("dept_id in (select d.id from sys_dept d where d.parent_ids like '%"+user.getDeptId()+",%')"));
         List<SysUser> list = userService.list(user);
         EasyPoiUtil.exportExcel(list, "用户数据汇总", "用户数据", SysUser.class, "用户数据导出", response);
     }

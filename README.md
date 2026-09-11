@@ -132,7 +132,12 @@ system:user:{list,query,add,edit,remove,export,import,reset}
 新增一种登录方式（短信验证码、微信登录等）不需要改登录入口代码 ——
 实现 `LoginHandler` 接口，`LoginHandlerFactory` 会在 `@PostConstruct` 时按 `grantType` 自动注册。
 
-现有实现：`PasswordLoginHandler`（`grantType=password`）。
+现有实现：`PasswordLoginHandler`（请求体 `grant_type=password`）。
+
+登录请求体的字段名是 `grant_type`（下划线）/`username`/`password`/`code`/`uuid`，
+成功返回 `access_token` 和 `expires_time`。**验证码是强制校验的**，
+本地冒烟可以用验证码测试旁路（见下文），完整示例见
+[`la-parent/README.md` §4.7](../la-parent/README.md#47-启动并验证)。
 
 ### 权限解析
 

@@ -18,6 +18,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
+import java.util.ArrayList;
+import java.util.Optional;
 import java.util.List;
 import java.util.Map;
 
@@ -156,15 +158,25 @@ public class SysDeptController
     @GetMapping("/tree")
     public ResultBean<List<SysDept>> treeSelect(SysDept dept)
     {
-        Long deptId =  SecurityUtils.getLoginUser().getDeptId();
+        Long deptId = SecurityUtils.getLoginUser().getDeptId();
+
+        // 用户没有部门（dept_id 为空）是完全正常的情况，管理员默认就没有部门。
+        // 原来这里直接 Optional.get()，取不到就抛 NoSuchElementException，接口 500。
+        if (deptId == null) {
+            return ResultBean.onSuccess(fullTree());
+        }
+
         SysDept where = new SysDept();
-        where.getQueryWrapper().like("parent_ids",deptId ).or().eq("id",deptId );
+        where.getQueryWrapper().like("parent_ids", deptId).or().eq("id", deptId);
         List<SysDept> deptList = deptService.list(where);
 
-        SysDept owner = deptList.stream().filter(item -> item.getId().equals(deptId)).findFirst().get();
-        return ResultBean.onSuccess(deptService.convertChildList(deptList, owner.getParentId()));
-//        List<SysDept> depts = deptService.list(new SysDept());
-//        return ResultBean.onSuccess(deptService.convertChildList(depts, 0L ));
+        Optional<SysDept> owner = deptList.stream().filter(item -> deptId.equals(item.getId())).findFirst();
+        if (owner.isEmpty()) {
+            // 部门被删掉了等情况：管理员回退到完整部门树，普通用户返回空，不放大可见范围
+            return ResultBean.onSuccess(SecurityUtils.isAdmin(SecurityUtils.getUserId())
+                    ? fullTree() : new ArrayList<>());
+        }
+        return ResultBean.onSuccess(deptService.convertChildList(deptList, owner.get().getParentId()));
     }
 
     /**
@@ -180,4 +192,13 @@ public class SysDeptController
         return ResultBean.onSuccess(data);
     }
 
+
+    /**
+     * 完整部门树（从根节点开始）
+     *
+     * @return 部门树
+     */
+    private List<SysDept> fullTree() {
+        return deptService.convertChildList(deptService.list(new SysDept()), 0L);
+    }
 }

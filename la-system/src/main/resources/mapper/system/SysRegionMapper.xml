@@ -26,7 +26,7 @@
         select id, area_name, area_code, tree_labels, area_level, parent_id, parent_ids, 
                tree_sort, tree_sorts, tree_leaf, tree_level, status, create_by, create_time, 
                update_by, update_time, remarks, delete_flag, tenant_id
-        from cg_pay_area_code
+        from sys_region
     </sql>
 
     <select id="selectChildrenByParentId" parameterType="Long" resultMap="SysRegionResult">
@@ -36,7 +36,7 @@
     </select>
 
     <select id="checkAreaCodeUnique" resultType="int">
-        select count(1) from cg_pay_area_code
+        select count(1) from sys_region
         where area_code = #{areaCode} and delete_flag = 1
         <if test="id != null">
             and id != #{id}
@@ -44,7 +44,7 @@
     </select>
 
     <select id="selectMaxTreeSort" parameterType="Long" resultType="Integer">
-        select IFNULL(max(tree_sort), 0) from cg_pay_area_code
+        select IFNULL(max(tree_sort), 0) from sys_region
         where parent_id = #{parentId} and delete_flag = 1
     </select>
 

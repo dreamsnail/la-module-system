@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.stream.Collectors;
 import com.kylin.system.model.DictDataDTO;
@@ -124,6 +125,9 @@ public class SysDictDataController
     @JSONSerialized(clazz = SysDictData.class, includes = {"dictLabel", "dictValue", "cssClass", "listClass","dictSort"})
     public ResultBean<Map<String,List<SysDictData>>> dictTypes(String dictTypes)
     {
+        if (StringUtils.isBlank(dictTypes)) {
+            return ResultBean.onSuccess(new HashMap<>());
+        }
         Map<String, List<SysDictData>> dictTypeMap = Arrays.stream(dictTypes.split(","))
                 .collect(Collectors.toMap(
                         item -> item,

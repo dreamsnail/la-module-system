@@ -3,6 +3,7 @@ package com.kylin.system.controller;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.kylin.common.core.annotation.NoApiInterceptor;
 import com.kylin.common.core.beans.ResultBean;
+import com.kylin.common.core.exception.ServiceException;
 import com.kylin.common.core.entity.Page;
 import com.kylin.common.core.validator.Assert;
 import com.kylin.common.core.validator.BeanValidator;
@@ -76,6 +77,9 @@ public class SysRoleController
         Assert.isBlank("查询编号不能为空", roleId);
 
         SysRole role = roleService.getById(roleId);
+        if (role == null) {
+            throw new ServiceException("角色不存在");
+        }
         // 获取对应菜单IDs
         List<Long> menuIdList = menuService.selectMenuListByRoleId(roleId);
         // list 转 数组
